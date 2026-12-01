@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-01T08:52:43Z",
+  "updated": "2026-12-01T13:54:04Z",
   "author": "Claude",
-  "based_on_data": "2026-12-01T08:46:35Z",
-  "headline": "Stock futures rise after the S&P 500's third straight monthly loss; South Korean chip exports surge",
-  "summary": "US stock futures are higher after the S&P 500 posted its third straight monthly loss. South Korea's exports more than doubled in November as chip shipments surged 265%, a supportive sign for chip makers. Nvidia's Jensen Huang faces national-security questions from Congress, and bitcoin reclaimed $60,000 after Anthropic's encryption scare proved theoretical. The backdrop still reads Cautious. The dip picks are led by TSMC, UnitedHealth, AMD, Nvidia, Intel, Micron and Dell, with Goldman Sachs, Freeport-McMoRan, ASML, Caterpillar and Netflix also well below their highs. Dips can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-01T13:39:50Z",
+  "headline": "Stock futures rise after the S&P 500's third monthly loss, but analysts doubt the bounce can keep momentum",
+  "summary": "Stock futures rose after the S&P 500 posted its third straight monthly loss, though a CNBC piece asks why this market bounce may have trouble keeping momentum. Nvidia's Jensen Huang is facing national-security questions from Congress, and Ford said it will end vehicle production in Germany with up to $2.2 billion in charges. Premarket movers included Robinhood, GSK and Nvidia. The backdrop still reads Cautious. The dip picks are led by TSMC, Micron, UnitedHealth, AMD, Intel, Dell and Goldman Sachs, with Freeport-McMoRan, ASML, Nvidia, Caterpillar and Netflix also well below their highs. Dips can keep falling, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures rise after the S&P 500 posted its third straight monthly loss.",
-    "South Korea's exports more than doubled in November as chip shipments surged 265%.",
-    "Nvidia's Jensen Huang faces national-security questions from Congress over an alleged China spy.",
-    "Crypto: bitcoin reclaimed $60,000 and Zcash jumped 10% as Anthropic's encryption scare proved theoretical; every coin is still well below its high.",
-    "Jaguar owner Tata Sons' board backs an IPO plan; Thames Water's lenders submitted a last-ditch rescue plan. SoFi and Experian are flagged as falling knives."
+    "Stock futures rose after the S&P 500's third straight monthly loss; CNBC asks why the bounce may have trouble keeping momentum.",
+    "Nvidia's Jensen Huang faces national-security questions from Congress; Nvidia was among Tuesday's premarket movers with Robinhood and GSK.",
+    "Ford to end vehicle production in Germany, with up to $2.2 billion in charges.",
+    "Crypto: an Ethereum researcher says Anthropic's AI finding vindicates Bitcoin's bet on hashes; Uphold buys DLT Finance to expand into tokenized securities in Europe.",
+    "Micron (up 6.7% on the day) moves up to second in the dip picks; SoFi and Experian are flagged as falling knives."
   ]
 }
