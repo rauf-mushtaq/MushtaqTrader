@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-03T13:52:57Z",
+  "updated": "2026-12-03T21:53:12Z",
   "author": "Claude",
-  "based_on_data": "2026-12-03T13:51:51Z",
-  "headline": "Stock futures decline on Nvidia drop and encryption worries; bitcoin plunges 13%",
-  "summary": "Stock futures declined on a drop in Nvidia and concerns about encryption security, after tech companies gave markets a scare about the AI threat to encryption. Bitcoin plunged 13% as quantum security worries grew, and Salesforce, Snowflake, Five Below and CrowdStrike were among Thursday's biggest movers. Hershey agreed to buy protein-bar maker Built for $2.8 billion. The backdrop still reads Neutral. The dip picks are led by AMD, Micron, Dell, UnitedHealth, Arm and Rio Tinto, with Freeport-McMoRan, Nvidia, Goldman Sachs, Netflix, Glencore and Vodafone also well below their highs. Dips can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-03T21:40:43Z",
+  "headline": "Dow snaps 7-day rally but Nasdaq gains despite Nvidia slump; cyber stocks soar on AI fears",
+  "summary": "The Dow snapped its seven-day rally, but the Nasdaq gained despite a slump in Nvidia shares after Jensen Huang said AI chips were smuggled into China in a bruising Senate hearing. Cyber stocks soared on new AI fears, and bitcoin dropped 12% as quantum security worries grew, sending Strategy far below its purchase levels. The big November jobs report is due Friday. The backdrop still reads Neutral. The dip picks are led by Cisco, Arm, AMD, Dell, Micron, Intel and ASML, with Rio Tinto, UnitedHealth, Freeport-McMoRan, Nvidia and Goldman Sachs also well below their highs. Several rose 4-7% today, and dips can reverse, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures declined on Nvidia's drop and encryption security concerns; Nvidia is down 3.2%.",
-    "Bitcoin plunged 13% as quantum security worries grew; every coin is still falling in the app's ranking.",
-    "Hershey to buy protein-bar maker Built for $2.8 billion.",
-    "Thursday's biggest movers included Salesforce, Snowflake, Five Below and CrowdStrike; Adobe remains on the wait-for-results list.",
-    "Vodafone and Glencore join the dip picks; Tesla, SoFi and Experian are flagged as falling knives."
+    "Dow snapped its 7-day rally; Nasdaq gained despite a slump in Nvidia shares.",
+    "Jensen Huang said AI chips were smuggled into China in a bruising Senate hearing.",
+    "Cyber stocks soared on new AI fears; the cryptography finding is called a 'major earthquake' for security.",
+    "Crypto: bitcoin dropped 12% on quantum worries and Strategy plummeted; the November jobs report is due Friday.",
+    "Cisco (+7.5%), AMD (+7.1%) and Micron (+5.8%) bounced; Adobe is waiting for results; Intuit, SoFi, Tesla and S&P Global are flagged as falling knives."
   ]
 }
