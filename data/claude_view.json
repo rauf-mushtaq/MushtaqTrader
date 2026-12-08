@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-08T13:53:02Z",
+  "updated": "2026-12-08T21:52:51Z",
   "author": "Claude",
-  "based_on_data": "2026-12-08T13:51:46Z",
-  "headline": "Stock futures tick higher as Wall Street tries to rebound after a losing session",
-  "summary": "US stock futures ticked higher as Wall Street tries to rebound following a losing session (CNBC). The US market had not opened when this data was taken, so the daily moves shown are still Monday's: Nvidia -5.7%, Micron -6.7%, Dell -5.9%, AMD -5% and Intel -4.9%. Santoli says the S&P 500 is heading for just an average return year after the Nvidia, Tesla and bitcoin turmoil, and Peterson says this could be the last boring Fed meeting. The backdrop reads Neutral, and the dip picks are still led by chip names far below their highs, with Glencore back in the list. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-08T21:46:24Z",
+  "headline": "Dow gains 300 points to end a three-day slide, helped by tech; shutdown deadline looms",
+  "summary": "The Dow gained 300 points to end a three-day slide, aided by the tech sector (CNBC). The S&P 500 ETF (SPY) rose about 0.4% and the Nasdaq-100 ETF (QQQ) 0.9%, with Dell up 2.3% while AMD fell 2.3% and Micron 1.9%. After the bell, Lululemon said it will exit the footwear category and reported declining sales, and Congress is scrambling to avoid a government shutdown looming days away. The backdrop now reads Cautious rather than Neutral, and the dip picks are still led by chip names far below their highs, with TSMC now on top. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures tick higher after a losing session (CNBC); Tuesday's biggest analyst calls include Nvidia, SpaceX, Tesla, Apple and Amazon.",
-    "Santoli: S&P 500 heads for just an average return year after Nvidia, Tesla and bitcoin turmoil (CNBC).",
-    "Peterson: why this could be the last boring Fed meeting (CNBC); the Labor Department issued a 401(k) alternative asset rule.",
-    "Biggest movers Tuesday include Uber, Johnson & Johnson, Tesla and Comcast (CNBC); Trump faced up to $104 million in Nvidia-linked stock losses before helping reinstate Jensen Huang (CNBC).",
-    "Falling knives: Intuit, SoFi, TJX. Adobe is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
+    "Dow gains 300 points to end a three-day slide, aided by tech (CNBC).",
+    "Lululemon will exit footwear and reported declining sales; AeroVironment and Synopsys are also among the after-hours movers (CNBC).",
+    "Congress scrambles to avoid a government shutdown looming days away; the Labor Department issued a 401(k) alternative asset rule (CNBC).",
+    "Congressional Republicans race to pass a stock trading ban; the New York Times sued SpaceXSI over AI training (CNBC).",
+    "Falling knives are now Intuit and TJX (SoFi dropped off). Adobe is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
   ]
 }
