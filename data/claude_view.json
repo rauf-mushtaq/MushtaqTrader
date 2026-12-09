@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-09T13:52:41Z",
+  "updated": "2026-12-09T21:52:57Z",
   "author": "Claude",
-  "based_on_data": "2026-12-09T13:40:59Z",
-  "headline": "Stock futures slip ahead of the Fed decision; Micron, Lululemon and GameStop among Wednesday's big movers",
-  "summary": "US stock futures slipped as traders await the Fed's interest rate decision (CNBC), with Micron, Lululemon and GameStop among Wednesday's biggest movers. The US market had not opened when this data was taken, so the daily moves shown are still Tuesday's: SPY +0.4%, QQQ +0.9%, Dell +2.3%, AMD -2.3% and Micron -1.9%. Bitcoin is up about 5.2%. CNBC reports Liesman expects the Fed's Warsh to defy Trump on rates, and that Trump aide Natalie Harp emailed Fed board members demanding rate cuts. The backdrop still reads Cautious, and the dip picks are led by TSMC, AMD, Intel, Dell and Nvidia, far below their highs. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-09T21:49:52Z",
+  "headline": "Fed raises interest rates and signals more hikes in 2027; S&P 500 ends flat as chip stocks rebound",
+  "summary": "The Federal Reserve raised interest rates and signalled further rises are likely in 2027, while Trump demanded a cut (BBC Business). The S&P 500 ended flat on Wednesday as the Fed forecast for more hikes put traders on edge (CNBC). Chip stocks rebounded: Micron surged 11.1% on buyback hopes, Arm gained 5%, AMD 4.5%, Intel 4% and Dell 3.5%, while Broadcom beat on earnings with AI chip sales up 245%. Nvidia filed its delayed 10-Q after missing last week's deadline. The closely watched CPI inflation report is due Thursday. The backdrop still reads Cautious, and the dip picks are led by TSMC, AMD, Nvidia, Intel, Dell and Micron, now with ASML and Boeing in the list. Smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures slip ahead of the Fed interest rate decision (CNBC); Liesman: the Fed's Warsh is set to defy Trump on rates.",
-    "Trump aide Natalie Harp emailed Fed board members to demand rate cuts (CNBC).",
-    "Wednesday's biggest movers include Lululemon, GameStop and Micron; Stellantis shares hit their lowest since the 2021 merger (CNBC).",
-    "Robinhood has plunged 40% in three months, and Piper Sandler thinks the sell-off is overdone (CNBC).",
-    "Falling knives: Intuit and TJX. Adobe is on the wait-for-results list. Crypto: Bitcoin is up about 5.2%, but every coin is still falling on the trend measure."
+    "Fed raised rates and signalled further rises in 2027 (BBC Business); CNBC has five takeaways from the decision and Warsh's press conference.",
+    "CPI inflation report due Thursday (CNBC).",
+    "Micron surged on buyback hopes; Broadcom beat on earnings and gave strong guidance as AI chip sales rose 245% (CNBC).",
+    "Nvidia filed its delayed 10-Q after missing last week's deadline; AI chip export controls were added to the defense bill days before a possible shutdown (CNBC).",
+    "Falling knives: Intuit, SoFi and TJX. Adobe is on the wait-for-results list. Crypto: Bitcoin rose about 5.7%, but every coin is still falling on the trend measure."
   ]
 }
