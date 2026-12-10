@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-10T13:53:07Z",
+  "updated": "2026-12-10T21:52:41Z",
   "author": "Claude",
-  "based_on_data": "2026-12-10T13:52:46Z",
-  "headline": "US inflation steady at 3.7% as consumer prices dip in November; Broadcom and Adobe among Thursday's big movers",
-  "summary": "US consumer prices dipped in November, but the annual inflation rate held at 3.7% (CNBC, BBC Business). Broadcom, Adobe and Target are among Thursday's biggest movers (CNBC), and retail sales growth hit an 18-month low although holiday spending is on. The US market had not opened when this data was taken, so the daily moves shown are still Wednesday's: Micron +11.1%, Arm +5%, AMD +4.5%, Intel +4%, with Bitcoin down about 4.8%. The backdrop still reads Cautious, and the dip picks are led by TSMC, AMD, Nvidia, Intel, Dell and Micron, with UnitedHealth back in the list. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-10T21:45:18Z",
+  "headline": "Dow drops 1,500 points for its worst day since early November as Nvidia nears a new 2026 low",
+  "summary": "The Dow dropped 1,500 points for its worst day since early November as Nvidia neared a new 2026 low (CNBC). The S&P 500 ETF (SPY) fell about 2.9% and the Nasdaq-100 ETF (QQQ) 3.2%, with Intel -7.4%, AMD -6.9%, Dell -6.8%, Nvidia -5.5%, Arm -5.6% and TSMC -5%. Jensen Huang apologized to Congress for his affair and said Nvidia will overhaul its chip sales model amid smuggling concerns, while chip export control bills are in peril after the House failed to advance the defense authorization measure. Bitcoin fell about 6.2%. The backdrop still reads Cautious. Adobe now tops the dip picks, so check its results date before buying, and the list still holds the chip names far below their highs. Sell-offs like this can keep going, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "US inflation steady at 3.7% as consumer prices dip in November (CNBC, BBC Business).",
-    "Thursday's biggest movers include Broadcom, Adobe and Target; the biggest analyst calls cover Nvidia, SpaceX, Target and Pfizer (CNBC).",
-    "Retail sales growth hit an 18-month low, but holiday spending is on (CNBC/NRF monitor).",
-    "Principal's 401(k) outage leaves millions of customers without access (CNBC); Hargreaves Lansdown customers struggle to access a service after a cyber-attack (BBC Business).",
-    "Falling knives: Intuit, SoFi, TJX. Adobe is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
+    "Dow drops 1,500 points for its worst day since early November as Nvidia nears a new 2026 low (CNBC).",
+    "Huang apologizes to Congress for his affair and says Nvidia will overhaul chip sales (CNBC, BBC Business); chip export control bills are in peril after the House failed to advance the defense authorization measure.",
+    "Biggest movers Thursday include Caterpillar, Ciena, Strategy and Broadcom (CNBC).",
+    "Nike is now on the wait-for-results list; Intuit and SoFi are falling knives; Coca-Cola, Visa, Marriott and Procter & Gamble are wait-for-a-dip.",
+    "Crypto: Bitcoin fell about 6.2% and every coin is still falling on the trend measure."
   ]
 }
