@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-10T08:52:49Z",
+  "updated": "2026-12-10T13:53:07Z",
   "author": "Claude",
-  "based_on_data": "2026-12-10T08:42:57Z",
-  "headline": "Nasdaq futures tumble over 1% as traders assess the Fed's hawkish rate outlook",
-  "summary": "Nasdaq futures are down more than 1% as traders assess the Fed's hawkish rate outlook (CNBC). Wednesday's close had chips rebounding, with Micron +11.1%, Arm +5%, AMD +4.5% and Intel +4%, so futures point to some of that being given back. TSMC's November sales jumped as AI chip demand stays strong, and gold is heading for its worst year since 2013. Bitcoin is down about 4.8%. The backdrop still reads Cautious, and the dip picks are unchanged and led by TSMC, AMD, Nvidia, Intel, Dell and Micron, far below their highs. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-10T13:52:46Z",
+  "headline": "US inflation steady at 3.7% as consumer prices dip in November; Broadcom and Adobe among Thursday's big movers",
+  "summary": "US consumer prices dipped in November, but the annual inflation rate held at 3.7% (CNBC, BBC Business). Broadcom, Adobe and Target are among Thursday's biggest movers (CNBC), and retail sales growth hit an 18-month low although holiday spending is on. The US market had not opened when this data was taken, so the daily moves shown are still Wednesday's: Micron +11.1%, Arm +5%, AMD +4.5%, Intel +4%, with Bitcoin down about 4.8%. The backdrop still reads Cautious, and the dip picks are led by TSMC, AMD, Nvidia, Intel, Dell and Micron, with UnitedHealth back in the list. Chip names can keep falling, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Nasdaq futures tumble over 1% on the Fed's hawkish rate outlook (CNBC).",
-    "TSMC's November sales jump as AI chip demand stays strong (CNBC).",
-    "Former Supermicro sales director sues, alleging he was fired after flagging a China deal involving Nvidia chips; BBC explains Jensen Huang's $1 Nvidia salary.",
-    "Hedge funds are on a losing streak amid AI volatility; gold is heading for its worst year since 2013 (CNBC).",
-    "Falling knives: Intuit, SoFi, TJX. Adobe is on the wait-for-results list. Crypto: Bitcoin is down about 4.8% and every coin is still falling on the trend measure."
+    "US inflation steady at 3.7% as consumer prices dip in November (CNBC, BBC Business).",
+    "Thursday's biggest movers include Broadcom, Adobe and Target; the biggest analyst calls cover Nvidia, SpaceX, Target and Pfizer (CNBC).",
+    "Retail sales growth hit an 18-month low, but holiday spending is on (CNBC/NRF monitor).",
+    "Principal's 401(k) outage leaves millions of customers without access (CNBC); Hargreaves Lansdown customers struggle to access a service after a cyber-attack (BBC Business).",
+    "Falling knives: Intuit, SoFi, TJX. Adobe is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
   ]
 }
