@@ -2430,8 +2430,9 @@ function surfaceAt(tiles, p, maxAbove, maxBelow) {
 // Physics engine: Ammo.js (Bullet). The road, ground and tunnel roofs are
 // static triangle meshes, and each car is a Bullet raycast vehicle: a rigid
 // chassis on four raycast wheels with sprung suspension. Barriers, pillars and
-// blocks are handled by the car itself: a hit is an impulse at the corner that
-// touched (see impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
+// blocks are handled by the car itself: a hard hit on a barrier throws the car over
+// it (see goOver), and a lighter one is an impulse at the corner that touched (see
+// impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
 // by each wheel's suspension load from Bullet, and a small handling layer on
 // top adds the drift, boost, air-control and loop/wall-ride assists.
 // ============================================================================
@@ -2442,6 +2443,11 @@ const WALL_IN = W / 2 - 0.5, WALL_H = 1.1;
 const WALL_BOUNCE = 0.3, WALL_GRIP = 0.8, WALL_TURN = 3, WALL_SCRAPE = 7, WALL_SETTLE = 7;
 // A real hit also scrubs off a share of the speed: the speed into the wall over this (at most a quarter).
 const WALL_SCRUB = 55;
+// Going over: hit a barrier faster than this (m/s straight into it), at more than
+// WALL_OVER_ANGLE, and it catches the wheels while the body carries on, so the car tips
+// over the top and off the road. A shallower glance just bounces off.
+// (Tunnel walls, with a roof on top, always hold.)
+const WALL_OVER = 9, WALL_OVER_ANGLE = 15 * Math.PI / 180;
 // For a moment after a hit (longer the harder it was) the tyres keep this much of their grip.
 const CRASH_GRIP = 0.35;
 const SUSP_K = 70, SUSP_L = 0.35;
@@ -2637,7 +2643,7 @@ class Car {
   clearState(speed) {
     this.grounded = true; this.surf = 'road'; this.steer = 0; this.steerAng = 0; this.fs = speed; this.slip = 0; this.airTime = 0;
     this.drifting = false; this.driftTime = 0; this.slideCool = 0; this.boostT = 0; this.boostAmt = 0; this.flipT = 0; this.fromKicker = false; this.driftGrip = 1; this.landT = 0; this.settleT = 0; this.padCool = 0;
-    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0;
+    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0;
     for (const w of this.wheels || []) { w.len = SUSP_L - this.c0; w.contact = false; w.slip = 0; w.vLong = speed; }
   }
   setColor(c) { this.mesh.userData.paint.color.set(c); }
@@ -2701,6 +2707,7 @@ class Car {
 
   step(dt, input) {
     const sp = this.spec, q = this.q;
+    if (this.vaultT > 0) this.vaultT -= dt; if (this.tumbleT > 0) this.tumbleT -= dt;
     if (this.crashT > 0) { // just after a hit: the turn it gave the car dies away quickly
       this.crashT -= dt; const up0 = new V3(0, 1, 0).applyQuaternion(q), wy = this.w.dot(up0); this.w.addScaledVector(up0, -wy * (1 - Math.exp(-WALL_SETTLE * dt)));
     }
@@ -2896,7 +2903,7 @@ class Car {
       if (contacts === 1) { const wy = this.w.dot(up); this.w.addScaledVector(up, -wy).multiplyScalar(Math.exp(-8 * dt)).addScaledVector(up, wy); }
       // In the air: line the car up with the road where it will come down, turning
       // faster the closer the touchdown, so it lands flat on its wheels (yaw is left alone).
-      else if (!contacts) {
+      else if (!contacts && !(this.tumbleT > 0)) {
         const L = this.landing, want = new V3().crossVectors(up, L ? L.n : UP).divideScalar(Math.max(0.12, (L ? L.t : 1) * 0.6));
         want.addScaledVector(up, -want.dot(up));
         const wy = this.w.dot(up); const wp = this.w.clone().addScaledVector(up, -wy);
@@ -2998,10 +3005,23 @@ class Car {
     this.crashT = Math.max(this.crashT, clamp(-vn / 40, 0.12, 0.6));
     return -vn;
   }
+  // Over the top: the barrier stops the wheels, so the car keeps half its speed
+  // across, loses some along it, is thrown up enough to clear the barrier, and
+  // tips over toward it (the harder the hit, the more it tumbles). For a moment
+  // the barriers let it pass, and in the air it doesn't line itself up to land.
+  goOver(n, u, into) {
+    const t = new V3().crossVectors(u, n), vt = this.vel.dot(t), vu = Math.max(0, this.vel.dot(u));
+    this.vel.copy(t).multiplyScalar(vt * 0.75).addScaledVector(n, -into * 0.6).addScaledVector(u, vu + 7 + 0.12 * (into - WALL_OVER));
+    this.pos.addScaledVector(u, 0.3); // the barrier's edge pops it up
+    this.w.addScaledVector(new V3().crossVectors(n, u), 3.5 + 0.12 * (into - WALL_OVER));
+    this.vaultT = 0.6; this.tumbleT = 1.5; this.crashT = Math.max(this.crashT, 0.6);
+    events.wall = Math.max(events.wall, into); events.wallN = n.clone();
+  }
   // Barriers: keep the car between them unless it is high enough to clear them.
   // Touching one is an impact (above), and scraping along it slows the car.
   collideWalls(tiles, dt) {
     const p = this.pos; let hit = false;
+    if (this.vaultT > 0) return false; // on the way over one
     for (const t of tiles) {
       if (TYPES[t.type].open || !t.cl.box.containsPoint(p)) continue;
       const c = nearestOnCentreline(t.cl, p);
@@ -3016,6 +3036,8 @@ class Car {
       if (!nrm) continue;
       hit = true;
       p.addScaledVector(c.B, sg * push);
+      const into = -this.vel.dot(nrm), along = this.vel.clone().addScaledVector(nrm, -this.vel.dot(nrm)).addScaledVector(c.N, -this.vel.dot(c.N)).length();
+      if (into > WALL_OVER && Math.atan2(into, along) > WALL_OVER_ANGLE && !TYPES[t.type].wallH) { this.goOver(nrm, c.N, into); return true; }
       // The corner of the car pressed furthest into the wall is where it hits.
       const u = c.N, f = new V3(0, 0, 1).applyQuaternion(this.q), l = new V3().crossVectors(u, f.addScaledVector(u, -f.dot(u)).normalize());
       let r = null;
