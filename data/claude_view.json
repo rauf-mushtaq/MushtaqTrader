@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-11T13:52:54Z",
+  "updated": "2026-12-11T21:52:47Z",
   "author": "Claude",
-  "based_on_data": "2026-12-11T13:43:31Z",
-  "headline": "Nasdaq futures tick higher as traders try to recover from a sell-off spurred by AI funding fears",
-  "summary": "Nasdaq futures ticked higher as traders try to recover from the massive sell-off spurred by AI funding fears (CNBC). The US market had not opened when this data was taken, so the daily moves shown are still Thursday's: SPY -2.9%, QQQ -3.2%, Intel -7.4%, AMD -6.9%, Dell -6.8% and Nvidia -5.5%. Oil fell to its lowest since August on US-Iran war peace hopes (BBC Business), and CNBC reports Nvidia-backed Nscale signed $100 billion in AI deals but is now scrambling for financing. The backdrop still reads Cautious, and the dip picks are unchanged: Adobe, AMD, TSMC, Intel, ASML and Nvidia lead, all far below their highs. Sell-offs like this can keep going, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-11T21:51:13Z",
+  "headline": "Nasdaq jumps 1% as tech rallies, but the index still notches a losing week",
+  "summary": "The Nasdaq jumped 1% on Friday as tech stocks rallied, but the index still notched a losing week (CNBC). SPY rose about 0.3% and QQQ 1.3%, with Micron +6.6%, Netflix +3.2%, Arm +3.2%, AMD +3.1% and Nvidia +1.6%, while Dell fell 8.8%. Next week brings more inflation data and AI earnings as hopes of a year-end rally dim (CNBC), and Fed officials were split, with Goolsbee worried inflation is getting worse and Waller pressing the case for more hikes. The backdrop still reads Cautious. TSMC now tops the dip picks, and Chevron and Exxon have joined the list. Sell-offs can resume, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Nasdaq futures tick higher after the AI-funding-fears sell-off (CNBC); Friday's biggest analyst calls include SpaceX, Tesla, Nvidia, Netflix and Costco.",
-    "Nvidia-backed Nscale signed $100 billion in AI deals but is scrambling for financing (CNBC).",
-    "Oil falls to its lowest since August on US-Iran war peace hopes (BBC Business); the House advanced a resolution to halt the Iran war as a shutdown looms.",
-    "Private credit faces a $107 billion refinancing test as interest rates climb (CNBC).",
-    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
+    "Nasdaq jumps 1% as tech rallies but still notches a losing week (CNBC).",
+    "More inflation data and AI earnings next week as hopes of a year-end rally dim (CNBC); Goolsbee worries inflation is 'getting worse' while Waller presses the case for more hikes.",
+    "A US naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue (CNBC).",
+    "Principal's 401(k) outage is still disrupting customers, with American Express and McCormick warning of ongoing disruption (CNBC); Ryanair reported a data breach affecting half a million passengers (BBC Business).",
+    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: Bitcoin is down about 0.3% and every coin is still falling on the trend measure."
   ]
 }
