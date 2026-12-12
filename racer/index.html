@@ -1376,6 +1376,19 @@ function banner(kind) {
 
 // Build a slab along a sampled frame (points, side B, normal N) between
 // lateral offsets a..b, raised `off` along the normal and `th` thick.
+// A kerb along one edge (side -1 or 1): the KERB profile swept along the piece, with
+// its ends closed.
+function kerbGeometry(fr, side, color) {
+  const pos = [], col = [], n = fr.pts.length - 1, m = KERB.length;
+  const at = (i, k) => fr.pts[i].clone().addScaledVector(fr.B[i], side * KERB[k][0]).addScaledVector(fr.N[i], KERB[k][1]);
+  const tri = (A, B, C, c) => { for (const v of [A, B, C]) { pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); } };
+  for (let i = 0; i < n; i++) for (let k = 0; k < m - 1; k++) { const c = color(i); tri(at(i, k), at(i, k + 1), at(i + 1, k + 1), c); tri(at(i, k), at(i + 1, k + 1), at(i + 1, k), c); }
+  // The ends: fanned from the outer bottom corner, which sees the whole (curved) cross-section.
+  for (const [i, c] of [[0, color(0)], [n, color(n - 1)]]) for (let k = 0; k < m - 2; k++) tri(at(i, m - 1), at(i, k), at(i, k + 1), c);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals(); return g;
+}
 function slabGeometry(fr, a, b, off, th, topColor, sideColor) {
   const pos = [], col = [];
   const n = fr.pts.length - 1; const L = [], R = [], Lb = [], Rb = [];
@@ -1443,11 +1456,12 @@ function buildTile(t, opts = {}) {
   if (opts.ghostMat) { place(g, t); return g; }
   if (T.open) { if (t.l > 0) g.add(buildingMesh(t)); place(g, t); return g; }
 
-  // Red/white barriers along both edges (low enough to jump over). Tunnels get tall walls and a roof.
+  // Red/white rounded kerbs along both edges (low enough to jump over, curved enough
+  // to ride up). Tunnels get tall walls and a roof.
   const wallH = T.wallH || WALL_H;
   const curbCol = i => (i % 2 ? COL.red : COL.white);
-  for (const [a, b] of [[-W / 2, -WALL_IN], [WALL_IN, W / 2]]) {
-    const m = new THREE.Mesh(slabGeometry(fr, a, b, wallH, wallH, T.wallH ? COL.side : curbCol, T.wallH ? COL.side : curbCol), MAT.curb);
+  for (const side of [-1, 1]) {
+    const m = new THREE.Mesh(T.wallH ? slabGeometry(fr, side < 0 ? -W / 2 : TUNNEL_IN, side < 0 ? -TUNNEL_IN : W / 2, wallH, wallH, COL.side, COL.side) : kerbGeometry(fr, side, curbCol), MAT.curb);
     m.receiveShadow = true; m.castShadow = true; g.add(m);
   }
   if (t.type === 'tunnel') {
@@ -2436,7 +2450,13 @@ function surfaceAt(tiles, p, maxAbove, maxBelow) {
 // by each wheel's suspension load from Bullet, and a small handling layer on
 // top adds the drift, boost, air-control and loop/wall-ride assists.
 // ============================================================================
-const WALL_IN = W / 2 - 0.5, WALL_H = 1.1;
+// The barriers: a short, rounded kerb along each edge ([across, up] from the centre
+// line). Its inside curves up out of the road like a little quarter pipe, so a car
+// pressed against it rides up it and leans over; the top is rounded and it drops away
+// outside. WALL_IN is where it finally stops a car (near the top of the curve) and
+// WALL_H how tall it is. Tunnels keep tall, straight walls (TUNNEL_IN), under their roof.
+const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.18, 0.78], [7.25, 0.5], [7.25, 0]];
+const WALL_IN = 6.95, WALL_H = 0.85, TUNNEL_IN = W / 2 - 0.5;
 // Hitting walls and blocks: how much of the speed into the wall comes back as a
 // bounce, how hard the wall grips the car's side (friction), how much a hit off
 // the car's middle turns it (more is less), and how fast scraping along slows it (m/s²).
@@ -2545,6 +2565,8 @@ function buildTrackPhysics(tiles, landings) {
         quadK('road', at(cl, i, l0, 0), at(cl, i, l1, 0), at(cl, i + 1, l1, 0), at(cl, i + 1, l0, 0));
       }
       if (t.type === 'tunnel') quadK('roof', at(cl, i, -W / 2, wallH + 0.01), at(cl, i, W / 2, wallH + 0.01), at(cl, i + 1, W / 2, wallH + 0.01), at(cl, i + 1, -W / 2, wallH + 0.01));
+      // The rounded kerbs along the edges, which a car can ride up.
+      else if (!TYPES[t.type].open) for (const sd of [-1, 1]) for (let k = 0; k < KERB.length - 1; k++) quadK('road', at(cl, i, sd * KERB[k][0], KERB[k][1]), at(cl, i, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, i + 1, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, i + 1, sd * KERB[k][0], KERB[k][1]));
     }
     // The road end you land on after a gap gets a short bevel underneath, so a
     // car that lands a little short rides up onto the road instead of stopping
@@ -2943,7 +2965,7 @@ class Car {
     // Just after a big landing the springs don't throw the car back into the air.
     if (this.settleT > 0) { this.settleT -= dt; const vn = this.vel.dot(this.n); if (vn > 0.5) this.vel.addScaledVector(this.n, 0.5 - vn); }
     this.pushVelocities();
-    const before = this.vel.clone();
+    const before = this.vel.clone(); this.vBefore = before; // (how fast a wall hit really was, before the kerb turned it upward)
 
     phys.world.stepSimulation(dt, 0);
 
@@ -3043,7 +3065,7 @@ class Car {
   // the barriers let it pass, and in the air it doesn't line itself up to land.
   goOver(n, u, into) {
     const t = new V3().crossVectors(u, n), vt = this.vel.dot(t), vu = Math.max(0, this.vel.dot(u));
-    this.vel.copy(t).multiplyScalar(vt * 0.75).addScaledVector(n, -into * 0.6).addScaledVector(u, vu + 7 + 0.12 * (into - WALL_OVER));
+    this.vel.copy(t).multiplyScalar(vt * 0.75).addScaledVector(n, -into * 0.6).addScaledVector(u, Math.max(vu, 7 + 0.12 * (into - WALL_OVER)));
     this.pos.addScaledVector(u, 0.3); // the barrier's edge pops it up
     this.w.addScaledVector(new V3().crossVectors(n, u), 3.5 + 0.12 * (into - WALL_OVER));
     this.vaultT = 0.6; this.tumbleT = 1.5; this.crashT = Math.max(this.crashT, 0.6);
@@ -3059,16 +3081,21 @@ class Car {
       const c = nearestOnCentreline(t.cl, p);
       if (Math.abs(c.along) > 0.05) continue;
       const wallH = TYPES[t.type].wallH || WALL_H;
-      if (c.h - this.spec.comY + 0.25 > wallH || c.h < -2.5) continue;
+      if (c.h - this.spec.comY > wallH + 0.1 || c.h < -2.5) continue; // over it only once the underside clears the top (riding up the kerb isn't enough)
       const al = Math.abs(c.lat), sg = Math.sign(c.lat) || 1;
-      const inner = WALL_IN - this.hw, mid = WALL_IN + 0.25, outer = W / 2 + this.hw;
+      // How far the car reaches toward the barrier: its half width side-on, more when
+      // it's turned (a corner), so a car at an angle or backing in stops corner first
+      // rather than poking over the top of the kerb and hanging there.
+      const fw = new V3(0, 0, 1).applyQuaternion(this.q), lw = new V3(1, 0, 0).applyQuaternion(this.q);
+      const reach = Math.abs(fw.dot(c.B)) * (this.hl - 0.2) + Math.abs(lw.dot(c.B)) * this.hw;
+      const wallIn = TYPES[t.type].wallH ? TUNNEL_IN : WALL_IN, inner = wallIn - reach, mid = wallIn + 0.2, outer = W / 2 + 0.25 + this.hw;
       let push = 0, nrm = null;
       if (al > inner && al < mid) { push = inner - al; nrm = c.B.clone().multiplyScalar(-sg); }
       else if (al >= mid && al < outer) { push = outer - al; nrm = c.B.clone().multiplyScalar(sg); }
       if (!nrm) continue;
       hit = true;
       p.addScaledVector(c.B, sg * push);
-      const into = -this.vel.dot(nrm), along = this.vel.clone().addScaledVector(nrm, -this.vel.dot(nrm)).addScaledVector(c.N, -this.vel.dot(c.N)).length();
+      const v0 = this.vBefore || this.vel, into = Math.max(-this.vel.dot(nrm), -v0.dot(nrm)), along = v0.clone().addScaledVector(nrm, -v0.dot(nrm)).addScaledVector(c.N, -v0.dot(c.N)).length();
       if (into > WALL_SMASH) { this.smash(nrm, c.N, into, null); return true; }
       if (into > WALL_OVER && Math.atan2(into, along) > WALL_OVER_ANGLE && !TYPES[t.type].wallH) { this.goOver(nrm, c.N, into); return true; }
       // The corner of the car pressed furthest into the wall is where it hits.
@@ -3138,7 +3165,7 @@ class Car {
       const p = ri.get_m_contactPointWS(), n = ri.get_m_contactNormalWS();
       wh.cp.set(p.x(), p.y(), p.z()); wh.n.set(n.x(), n.y(), n.z());
       if (wh.n.dot(up) < 0.3) wh.n.copy(up); // ignore a glancing hit on an edge
-      const s = surfaceAt(tiles, probe.copy(wh.cp).addScaledVector(wh.n, 0.3), 0.8, 0.8);
+      const s = surfaceAt(tiles, probe.copy(wh.cp).addScaledVector(wh.n, 0.3), 1.3, 0.8); // (up to a wheel on top of a kerb)
       wh.surf = s ? s.surf : 'grass'; wh.type = s ? s.type : null; wh.tile = s ? s.tile : null;
       if (wh.surf === 'grass' && world.track && world.track.free) wh.surf = 'ground'; // in the City, off the road drives just like on it
       if (wh.type === 'kicker') this.fromKicker = true; else if (wh.type) this.fromKicker = false;
@@ -3865,7 +3892,13 @@ function demoInput(car, st) {
   // Steering in the air turns the car to land facing the road ahead.
   const steer = clamp(-err * 2.0, -1, 1);
   const speeds = routeSpeeds(r, car.spec);
-  const vt = speeds[Math.min(speeds.length - 1, bi + 3)];
+  // Facing well off the line (back on its wheels after a crash, say), it turns back
+  // in slowly rather than flooring it into the barrier.
+  // And for a while after a crash, until it's back on its line, it goes steadily
+  // (the line threads between the posts, so off it at full speed it would hit them).
+  if (car.tumbleT > 0) st.calmT = 6; else if (st.calmT > 0) st.calmT -= PHYS_DT;
+  const calm = st.calmT > 0 && best > 1.5 * 1.5;
+  const vt = Math.abs(err) > 0.6 ? Math.min(6, speeds[Math.min(speeds.length - 1, bi + 3)]) : calm ? Math.min(14, speeds[Math.min(speeds.length - 1, bi + 3)]) : speeds[Math.min(speeds.length - 1, bi + 3)];
   const g = car.grounded && sp < vt ? 1 : 0;
   // Stuck against something: back out with the wheels turned the other way.
   st.stuck = car.grounded && sp < 2 ? (st.stuck || 0) + PHYS_DT : 0;
@@ -3873,10 +3906,14 @@ function demoInput(car, st) {
   if (st.backT > 0) { st.backT -= PHYS_DT; return { steer: -steer, gas: 0, brake: 1, drift: false, done: false, lost: false }; }
   // Making no headway (knocked back by a spinner on the same beat every try, say):
   // hold back a moment so the next try comes at another point in its turn.
-  if (bi > (st.far ?? -1) || bi < st.far - 200) { st.far = bi; st.since = 0; } else st.since = (st.since || 0) + PHYS_DT;
+  // (Not while it's turning round to face the road again: a pause there undoes the turn.)
+  if (bi > (st.far ?? -1) || bi < st.far - 200) { st.far = bi; st.since = 0; st.stall = 0; } else { if (Math.abs(err) < 0.6) st.since = (st.since || 0) + PHYS_DT; st.stall = (st.stall || 0) + PHYS_DT; }
   if (st.since > 3) { st.since = 0; st.holdT = 0.8; }
-  if (st.holdT > 0) { st.holdT -= PHYS_DT; return { steer, gas: 0, brake: 1, drift: false, done: false, lost: false }; }
-  return { steer, gas: g, brake: car.grounded && sp > vt + 3 ? 1 : 0, drift: false, done: bi >= pts.length - 3, lost: car.grounded && Math.sqrt(best) > 14 }; // high on a jump isn't lost
+  if (st.holdT > 0) { st.holdT -= PHYS_DT; return { steer, gas: 0, brake: car.fs > 0.5 ? 1 : 0, drift: false, done: false, lost: false }; }
+  // Lost: far from the road, out past the barriers (over one after a crash), or no headway for ages.
+  const off = car.grounded && car.wheels.every(w => !w.contact || w.surf === 'grass');
+  st.offT = off ? (st.offT || 0) + PHYS_DT : 0;
+  return { steer, gas: g, brake: car.grounded && sp > vt + 3 ? 1 : 0, drift: false, done: bi >= pts.length - 3, lost: car.grounded && Math.sqrt(best) > 14 || st.offT > 2.5 || st.stall > 25 }; // high on a jump isn't lost
 }
 
 // ============================================================================
