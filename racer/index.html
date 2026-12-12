@@ -2430,9 +2430,9 @@ function surfaceAt(tiles, p, maxAbove, maxBelow) {
 // Physics engine: Ammo.js (Bullet). The road, ground and tunnel roofs are
 // static triangle meshes, and each car is a Bullet raycast vehicle: a rigid
 // chassis on four raycast wheels with sprung suspension. Barriers, pillars and
-// blocks are handled by the car itself: a hard hit on a barrier throws the car over
-// it (see goOver), and a lighter one is an impulse at the corner that touched (see
-// impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
+// blocks are handled by the car itself: a smash throws the car up tumbling (see
+// smash), a medium hit on a barrier throws it over (see goOver), and a lighter one is an
+// impulse at the corner that touched (see impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
 // by each wheel's suspension load from Bullet, and a small handling layer on
 // top adds the drift, boost, air-control and loop/wall-ride assists.
 // ============================================================================
@@ -2448,6 +2448,10 @@ const WALL_SCRUB = 55;
 // over the top and off the road. A shallower glance just bounces off.
 // (Tunnel walls, with a roof on top, always hold.)
 const WALL_OVER = 9, WALL_OVER_ANGLE = 15 * Math.PI / 180;
+// A smash: faster than this into a wall or block (m/s) and the car loses nearly all
+// its speed and is thrown up, tumbling end over end (or rolling, hit side-on), back
+// onto the road, where it rolls to a stop or onto its wheels.
+const WALL_SMASH = 20;
 // For a moment after a hit (longer the harder it was) the tyres keep this much of their grip.
 const CRASH_GRIP = 0.35;
 const SUSP_K = 70, SUSP_L = 0.35;
@@ -2642,7 +2646,7 @@ class Car {
   }
   clearState(speed) {
     this.grounded = true; this.surf = 'road'; this.steer = 0; this.steerAng = 0; this.fs = speed; this.slip = 0; this.airTime = 0;
-    this.drifting = false; this.driftTime = 0; this.slideCool = 0; this.boostT = 0; this.boostAmt = 0; this.flipT = 0; this.fromKicker = false; this.driftGrip = 1; this.landT = 0; this.settleT = 0; this.padCool = 0;
+    this.drifting = false; this.driftTime = 0; this.slideCool = 0; this.boostT = 0; this.boostAmt = 0; this.flipT = 0; this.rightings = 0; this.fromKicker = false; this.driftGrip = 1; this.landT = 0; this.settleT = 0; this.padCool = 0;
     this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0;
     for (const w of this.wheels || []) { w.len = SUSP_L - this.c0; w.contact = false; w.slip = 0; w.vLong = speed; }
   }
@@ -2708,6 +2712,10 @@ class Car {
   step(dt, input) {
     const sp = this.spec, q = this.q;
     if (this.vaultT > 0) this.vaultT -= dt; if (this.tumbleT > 0) this.tumbleT -= dt;
+    // Tumbling after a crash, the body grips and bounces off the road so the car rolls
+    // (otherwise it's frictionless, so a scraped belly slides), and nothing holds it level.
+    const tumbling = this.tumbleT > 0, rough = tumbling || new V3(0, 1, 0).applyQuaternion(q).y < 0.5; // (on its roof or side it grips too, so it stops)
+    if (rough !== !!this.rough) { this.rough = rough; this.body.setFriction(rough ? 0.9 : 0); this.body.setRestitution(tumbling ? 0.3 : 0); }
     if (this.crashT > 0) { // just after a hit: the turn it gave the car dies away quickly
       this.crashT -= dt; const up0 = new V3(0, 1, 0).applyQuaternion(q), wy = this.w.dot(up0); this.w.addScaledVector(up0, -wy * (1 - Math.exp(-WALL_SETTLE * dt)));
     }
@@ -2879,7 +2887,7 @@ class Car {
     const onTwisty = road && road.surf !== 'grass' && TWISTY.has(road.type);
     const twisty = road && road.surf !== 'grass' && (held || this.glueT > 0) && (contacts >= 1 || (onTwisty && this.airTime < 0.25));
     this.twisty = twisty;
-    let nFollow = twisty ? road.n : contacts >= 2 ? this.n : null;
+    let nFollow = tumbling ? null : twisty ? road.n : contacts >= 2 ? this.n : null;
     if (twisty && onSlope && under.every(r => r && r.surf !== 'grass')) nFollow = under[0].n.clone().add(under[1].n).normalize();
     if (nFollow) {
       const target = new V3().crossVectors(up, nFollow).multiplyScalar(9);
@@ -2900,7 +2908,7 @@ class Car {
     } else {
       // A single wheel down (off a crest, or coming off a bank): stop pitch and
       // roll building up, so the car neither tips over nor noses down.
-      if (contacts === 1) { const wy = this.w.dot(up); this.w.addScaledVector(up, -wy).multiplyScalar(Math.exp(-8 * dt)).addScaledVector(up, wy); }
+      if (contacts === 1 && !tumbling) { const wy = this.w.dot(up); this.w.addScaledVector(up, -wy).multiplyScalar(Math.exp(-8 * dt)).addScaledVector(up, wy); }
       // In the air: line the car up with the road where it will come down, turning
       // faster the closer the touchdown, so it lands flat on its wheels (yaw is left alone).
       else if (!contacts && !(this.tumbleT > 0)) {
@@ -2916,7 +2924,7 @@ class Car {
     // (where it will be next tick) instead of being flung off it.
     // In loops and banks the car is pressed hard into the road; past what the
     // suspension can hold it rides on the track itself rather than scraping its body.
-    if (twisty) {
+    if (twisty && !tumbling) {
       const gap = road.h - (sp.comY - SUSP_L + 0.14), vn = this.vel.dot(road.n);
       if (gap < 0 && vn < -gap * 0.5 / dt) this.vel.addScaledVector(road.n, -gap * 0.5 / dt - vn);
     }
@@ -2980,9 +2988,22 @@ class Car {
         this.drifting = false; this.driftTime = 0;
       }
     }
-    const upNow = new V3(0, 1, 0).applyQuaternion(this.q);
-    this.flipT = upNow.y < 0.25 && this.vel.length() < 7 ? this.flipT + dt : 0;
-    if (this.flipT > 1.4 || this.pos.y < -20) { this.flipT = 0; events.flipped = true; }
+    // On its roof or its side and nearly stopped (after a crash, say): after a moment
+    // it hops and rolls back onto its wheels where it is. If that keeps failing (or the
+    // car has fallen off the world), it goes back to the last checkpoint.
+    const upNow = new V3(0, 1, 0).applyQuaternion(this.q), stuck = upNow.y < 0.25 && this.vel.length() < 7;
+    this.flipT = stuck ? this.flipT + dt : 0;
+    if (upNow.y > 0.8 && this.grounded && !stuck) this.rightings = 0;
+    if (this.flipT > 0.9) {
+      this.flipT = 0; this.rightings = (this.rightings || 0) + 1;
+      if (this.rightings > 3) { this.rightings = 0; events.flipped = true; }
+      else {
+        let a = new V3().crossVectors(upNow, UP); if (a.lengthSq() < 1e-4) a = new V3(0, 0, 1).applyQuaternion(this.q); a.normalize();
+        this.vel.addScaledVector(UP, 6); this.w.copy(a).multiplyScalar(Math.acos(clamp(upNow.y, -1, 1)) / 0.45);
+        this.tumbleT = 0; this.crashT = 0; this.pushVelocities();
+      }
+    }
+    if (this.pos.y < -20) { this.flipT = 0; events.flipped = true; }
   }
   // A hit on a barrier or a block: an impulse at the corner of the car that touched
   // (n points away from what was hit, u is "up"), so the car bounces off and loses
@@ -3004,6 +3025,17 @@ class Car {
     this.vel.multiplyScalar(1 - clamp(-vn / WALL_SCRUB, 0, 0.25));
     this.crashT = Math.max(this.crashT, clamp(-vn / 40, 0.12, 0.6));
     return -vn;
+  }
+  // A smash: the wall stops the car low down while its body carries on, so it keeps
+  // only a little of its speed, is thrown up and away from the wall, and flips over
+  // toward it (end over end hit nose first, rolling hit side-on), plus a twist.
+  smash(n, u, into, r) {
+    const t = new V3().crossVectors(u, n), vt = this.vel.dot(t);
+    this.vel.copy(t).multiplyScalar(vt * 0.15).addScaledVector(n, clamp(into * 0.25, 5, 9)).addScaledVector(u, 4 + 0.18 * into);
+    const rn = r ? new V3().crossVectors(r, n).dot(u) : 0;
+    this.w.copy(new V3().crossVectors(n, u).multiplyScalar(5 + 0.12 * into)).addScaledVector(u, clamp(rn, -1, 1) * 2.5);
+    this.vaultT = 0.3; this.tumbleT = 3; this.crashT = Math.max(this.crashT, 1);
+    events.wall = Math.max(events.wall, into); events.wallN = n.clone();
   }
   // Over the top: the barrier stops the wheels, so the car keeps half its speed
   // across, loses some along it, is thrown up enough to clear the barrier, and
@@ -3037,6 +3069,7 @@ class Car {
       hit = true;
       p.addScaledVector(c.B, sg * push);
       const into = -this.vel.dot(nrm), along = this.vel.clone().addScaledVector(nrm, -this.vel.dot(nrm)).addScaledVector(c.N, -this.vel.dot(c.N)).length();
+      if (into > WALL_SMASH) { this.smash(nrm, c.N, into, null); return true; }
       if (into > WALL_OVER && Math.atan2(into, along) > WALL_OVER_ANGLE && !TYPES[t.type].wallH) { this.goOver(nrm, c.N, into); return true; }
       // The corner of the car pressed furthest into the wall is where it hits.
       const u = c.N, f = new V3(0, 0, 1).applyQuaternion(this.q), l = new V3().crossVectors(u, f.addScaledVector(u, -f.dot(u)).normalize());
@@ -3061,7 +3094,7 @@ class Car {
   collideObstacles(tiles) {
     const f = new V3(0, 0, 1).applyQuaternion(this.q); const r = this.hw; const base = this.pos.y - this.spec.comY; let hit = false;
     for (const t of tiles) for (const o of TYPES[t.type].dyn ? TYPES[t.type].dyn(t, world.clock) : t.obs || []) {
-      if (base > o.y1 || base + this.spec.height * 0.9 < o.y0) continue;
+      if (base > o.y1 - 0.3 || base + this.spec.height * 0.9 < o.y0) continue; // (an underside this close to the top skims over it)
       // A moving obstacle shoves a little each step (it moves little each step), so a
       // car caught against a barrier is swept along it, never through it.
       const maxPush = TYPES[t.type].dyn ? 0.25 : Infinity;
@@ -3083,6 +3116,7 @@ class Car {
         hit = true; pen = Math.min(pen, maxPush);
         this.pos.x += nx * pen; this.pos.z += nz * pen;
         const vn = this.vel.x * nx + this.vel.z * nz;
+        if (maxPush === Infinity && -vn > WALL_SMASH && !(this.vaultT > 0)) { this.smash(new V3(nx, 0, nz), UP, -vn, new V3(cx - this.pos.x, 0, cz - this.pos.z)); return true; }
         if (maxPush === Infinity) {
           const n = new V3(nx, 0, nz), hard = this.impact(n, new V3(cx - this.pos.x - nx * r, 0, cz - this.pos.z - nz * r), UP);
           if (hard > 4) { events.wall = Math.max(events.wall, hard); events.wallN = n; }
