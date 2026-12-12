@@ -2425,12 +2425,14 @@ function nearestOnCentreline(cl, p) {
 }
 // Nearest road (or ground) surface for a point that sits between maxBelow under
 // it and maxAbove over it. Works for flat, sloped, banked, vertical and upside-down road.
-function surfaceAt(tiles, p, maxAbove, maxBelow) {
+function surfaceAt(tiles, p, maxAbove, maxBelow, kerbs) {
   let best = null;
   for (const t of tiles) {
     if (!t.cl.box.containsPoint(p)) continue;
-    const c = nearestOnCentreline(t.cl, p);
-    if (Math.abs(c.along) > 0.05 || Math.abs(c.lat) > (TYPES[t.type].width || W) / 2) continue;
+    const c = nearestOnCentreline(t.cl, p), T = TYPES[t.type];
+    // (With kerbs, a wheel on either side of a kerb is on the road too, so it grips to climb it.)
+    const half = kerbs && !T.open && !T.wallH ? KERB[KERB.length - 1][0] : (T.width || W) / 2;
+    if (Math.abs(c.along) > 0.05 || Math.abs(c.lat) > half) continue;
     if (c.h > maxAbove || c.h < -maxBelow) continue;
     if (!best || c.h < best.h) best = { q: c.q, n: c.N, h: c.h, surf: TYPES[t.type].surf || (t.type === 'boost' ? 'boost' : 'road'), type: t.type, tile: t };
   }
@@ -2441,10 +2443,11 @@ function surfaceAt(tiles, p, maxAbove, maxBelow) {
 }
 
 // ============================================================================
-// Physics engine: Ammo.js (Bullet). The road, ground and tunnel roofs are
-// static triangle meshes, and each car is a Bullet raycast vehicle: a rigid
-// chassis on four raycast wheels with sprung suspension. Barriers, pillars and
-// blocks are handled by the car itself: a smash throws the car up tumbling (see
+// Physics engine: Ammo.js (Bullet). The road, its kerbs, the ground and tunnel
+// roofs are static triangle meshes, and each car is a Bullet raycast vehicle: a rigid
+// chassis on four raycast wheels with sprung suspension. Barriers (only at speed:
+// slow, the kerb is all there is), pillars and blocks are handled by the car
+// itself: a smash throws the car up tumbling (see
 // smash), a medium hit on a barrier throws it over (see goOver), and a lighter one is an
 // impulse at the corner that touched (see impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
 // by each wheel's suspension load from Bullet, and a small handling layer on
@@ -2452,10 +2455,12 @@ function surfaceAt(tiles, p, maxAbove, maxBelow) {
 // ============================================================================
 // The barriers: a short, rounded kerb along each edge ([across, up] from the centre
 // line). Its inside curves up out of the road like a little quarter pipe, so a car
-// pressed against it rides up it and leans over; the top is rounded and it drops away
-// outside. WALL_IN is where it finally stops a car (near the top of the curve) and
-// WALL_H how tall it is. Tunnels keep tall, straight walls (TUNNEL_IN), under their roof.
-const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.18, 0.78], [7.25, 0.5], [7.25, 0]];
+// pressed against it rides up it and leans over; the top is rounded and the outside
+// slopes away down to the ground, so a slow car can cross it either way (off the road
+// and back on) without hanging on an edge. WALL_IN is where it stops a fast car (near
+// the top of the curve) and WALL_H how tall it is. Tunnels keep tall, straight walls
+// (TUNNEL_IN), under their roof.
+const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.2, 0.82], [7.4, 0.7], [7.65, 0.48], [7.95, 0.2], [8.3, -0.1], [8.6, -0.3], [8.9, -0.42], [9.1, -0.45]];
 const WALL_IN = 6.95, WALL_H = 0.85, TUNNEL_IN = W / 2 - 0.5;
 // Hitting walls and blocks: how much of the speed into the wall comes back as a
 // bounce, how hard the wall grips the car's side (friction), how much a hit off
@@ -2472,6 +2477,9 @@ const WALL_OVER = 9, WALL_OVER_ANGLE = 15 * Math.PI / 180;
 // its speed and is thrown up, tumbling end over end (or rolling, hit side-on), back
 // onto the road, where it rolls to a stop or onto its wheels.
 const WALL_SMASH = 20;
+// Slower than this (m/s) there's no barrier, just the kerb: creep up to it and you can
+// drive up and over it, off the road (and back on). Faster, the barrier is there.
+const WALL_FREE = 18;
 // For a moment after a hit (longer the harder it was) the tyres keep this much of their grip.
 const CRASH_GRIP = 0.35;
 const SUSP_K = 70, SUSP_L = 0.35;
@@ -2669,7 +2677,7 @@ class Car {
   clearState(speed) {
     this.grounded = true; this.surf = 'road'; this.steer = 0; this.steerAng = 0; this.fs = speed; this.slip = 0; this.airTime = 0;
     this.drifting = false; this.driftTime = 0; this.slideCool = 0; this.boostT = 0; this.boostAmt = 0; this.flipT = 0; this.rightings = 0; this.fromKicker = false; this.driftGrip = 1; this.landT = 0; this.settleT = 0; this.padCool = 0;
-    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0;
+    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0; this.overKerb = false;
     for (const w of this.wheels || []) { w.len = SUSP_L - this.c0; w.contact = false; w.slip = 0; w.vLong = speed; }
   }
   setColor(c) { this.mesh.userData.paint.color.set(c); }
@@ -2790,6 +2798,9 @@ class Car {
     // road still grips and the car doesn't snap round.
     const axles = [{ load: 0, n: 0 }, { load: 0, n: 0 }];
     for (const wh of this.wheels) if (wh.contact) { const a = axles[wh.front ? 0 : 1]; a.load += Math.max(0, wh.load); a.n++; }
+    // Beached (crawling, with the driven wheels hanging, over the edge of a kerb say):
+    // the wheels still on the ground pull instead, so a car can always drive itself free.
+    const beached = Math.abs(fs) < 4 && contacts > 0 && axles[sp.drive >= 0.5 ? 1 : 0].load < 2;
     for (const wh of this.wheels) {
       const ax = axles[wh.front ? 0 : 1], load = ax.n ? ax.load / ax.n : 0;
       if (!wh.contact || load <= 0) continue;
@@ -2806,7 +2817,7 @@ class Car {
       if (this.crashT > 0) mu *= CRASH_GRIP; // just after a hit the tyres skid, so the bounce and spin play out
       const maxF = mu * load;
       let fLat = -vLat / dt * 0.16, fLong = 0;
-      const share = rear ? sp.drive / 2 : (1 - sp.drive) / 2;
+      const share = beached ? 0.5 : rear ? sp.drive / 2 : (1 - sp.drive) / 2;
       const vmax = grass ? sp.grassV : sp.vmax;
       if (drive > 0 && share > 0) { const k = clamp(fs / vmax, 0, 1); fLong += sp.accel * share * drive * Math.max(0, 1 - k * k * k); }
       if (drive < 0 && share > 0 && fs > -14) fLong += sp.accel * 0.55 * share * drive;
@@ -3071,11 +3082,13 @@ class Car {
     this.vaultT = 0.6; this.tumbleT = 1.5; this.crashT = Math.max(this.crashT, 0.6);
     events.wall = Math.max(events.wall, into); events.wallN = n.clone();
   }
-  // Barriers: keep the car between them unless it is high enough to clear them.
-  // Touching one is an impact (above), and scraping along it slows the car.
+  // Barriers: at speed, keep the car between them unless it is high enough to clear
+  // them (slow, there's only the kerb). Touching one is an impact (above), and
+  // scraping along it slows the car.
   collideWalls(tiles, dt) {
-    const p = this.pos; let hit = false;
+    const p = this.pos; let hit = false, near = false;
     if (this.vaultT > 0) return false; // on the way over one
+    const slow = Math.max(this.vel.length(), this.vBefore ? this.vBefore.length() : 0) < WALL_FREE;
     for (const t of tiles) {
       if (TYPES[t.type].open || !t.cl.box.containsPoint(p)) continue;
       const c = nearestOnCentreline(t.cl, p);
@@ -3093,6 +3106,10 @@ class Car {
       if (al > inner && al < mid) { push = inner - al; nrm = c.B.clone().multiplyScalar(-sg); }
       else if (al >= mid && al < outer) { push = outer - al; nrm = c.B.clone().multiplyScalar(sg); }
       if (!nrm) continue;
+      // Slow, the kerb is all there is (tunnel walls always hold). A car that crept onto
+      // the kerb stays free of the barrier until it's off the kerb again, so speeding up
+      // on top of it doesn't snap it back onto the road.
+      if (!TYPES[t.type].wallH) { near = true; if (slow || this.overKerb) { this.overKerb = true; continue; } }
       hit = true;
       p.addScaledVector(c.B, sg * push);
       const v0 = this.vBefore || this.vel, into = Math.max(-this.vel.dot(nrm), -v0.dot(nrm)), along = v0.clone().addScaledVector(nrm, -v0.dot(nrm)).addScaledVector(c.N, -v0.dot(c.N)).length();
@@ -3115,6 +3132,7 @@ class Car {
         this.w.addScaledVector(u, -this.w.dot(u) * 0.4);
       }
     }
+    if (!near) this.overKerb = false;
     return hit;
   }
   // Pillars and blocks standing on the road.
@@ -3165,7 +3183,7 @@ class Car {
       const p = ri.get_m_contactPointWS(), n = ri.get_m_contactNormalWS();
       wh.cp.set(p.x(), p.y(), p.z()); wh.n.set(n.x(), n.y(), n.z());
       if (wh.n.dot(up) < 0.3) wh.n.copy(up); // ignore a glancing hit on an edge
-      const s = surfaceAt(tiles, probe.copy(wh.cp).addScaledVector(wh.n, 0.3), 1.3, 0.8); // (up to a wheel on top of a kerb)
+      const s = surfaceAt(tiles, probe.copy(wh.cp).addScaledVector(wh.n, 0.3), 1.3, 0.8, true); // (up to a wheel on top of a kerb)
       wh.surf = s ? s.surf : 'grass'; wh.type = s ? s.type : null; wh.tile = s ? s.tile : null;
       if (wh.surf === 'grass' && world.track && world.track.free) wh.surf = 'ground'; // in the City, off the road drives just like on it
       if (wh.type === 'kicker') this.fromKicker = true; else if (wh.type) this.fromKicker = false;
