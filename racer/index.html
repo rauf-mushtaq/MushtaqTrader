@@ -120,6 +120,11 @@
   .car-card.locked { opacity: 0.6; border-style: dashed; }
   .car-card .nm { font-family: var(--display); font-weight: 700; font-size: 15px; }
   .car-card .cl { color: var(--muted); font-size: 12px; }
+  .car-card.pro { border-color: rgba(255,210,63,0.45); background: linear-gradient(135deg, rgba(255,210,63,0.1), rgba(255,255,255,0.02)); }
+  .car-card.pro.locked { opacity: 0.85; }
+  .car-card .price { color: var(--signal); font-weight: 700; }
+  .pro-note { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  #g-restore { align-self: flex-start; margin-top: 6px; }
   .chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4); }
   .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
   .mini i { height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; position: relative; }
@@ -409,8 +414,10 @@
       <button class="btn primary" id="g-done">Drive <kbd>Enter</kbd></button>
     </div>
     <div class="stats" id="g-stats"></div>
+    <button class="btn primary" id="g-buy" hidden>Buy</button>
     <div class="field"><label>Paint</label><div class="swatches" id="g-paint"></div></div>
-    <div class="car-grid" id="g-cars"></div>
+    <div class="field"><label>Pro cars <span class="pro-note">· their own leaderboard</span></label><div class="car-grid" id="g-pro"></div><button class="link" id="g-restore" hidden>Restore purchases</button></div>
+    <div class="field"><label>Cars</label><div class="car-grid" id="g-cars"></div></div>
   </div>
 </div>
 
@@ -1747,8 +1754,16 @@ const CARS = [
   { id: 'truck', name: 'Trail Pickup', cls: 'Off-road pickup', model: 'truck', color: '#b06bff', accent: '#20242c', comY: 1.1, height: 2.45, vmax: 47, accel: 23, grip: 1.7, rear: 1.0, drive: 0.5, steer: 0.55, steerFall: 20, df: 0, brake: 44, hb: 0.30, grassGrip: 1.0, grassV: 46 },
   { id: 'roadster', name: 'Riviera Roadster', cls: 'Classic roadster', model: 'roadster', color: '#2fb8a6', accent: '#f2e6c8', comY: 0.74, height: 1.4, vmax: 47, accel: 22, grip: 1.75, rear: 0.98, drive: 1, steer: 0.58, steerFall: 21, df: 0, brake: 44, hb: 0.28, grassGrip: 0.55, grassV: 24 },
   { id: 'kart', name: 'Kart', cls: 'Go-kart', model: 'kart', color: '#3ee38a', accent: '#20242c', comY: 0.38, height: 1.2, vmax: 46, accel: 30, grip: 2.25, rear: 1.0, drive: 1, steer: 0.68, steerFall: 32, df: 0, brake: 50, hb: 0.14, grassGrip: 0.6, grassV: 22 },
-  // The special one: by far the fastest (about 30% quicker than the Formula Racer), and it plays its theme on repeat while it's your car.
-  { id: 'agent', name: 'Silver Agent', cls: '1960s British spy GT', model: 'agent', creatorOnly: true, color: '#9da5ab', accent: '#3b4048', comY: 0.56, height: 1.5, vmax: 71.25, accel: 46, grip: 2.15, rear: 1.07, drive: 1, steer: 0.52, steerFall: 26, df: 0.9, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20, theme: 'agent-theme.mp3', themeCredit: '“Classy and Dangerous” by Luis_Humanoide (Pixabay)' },
+  // The Pro cars, bought in the iPhone and iPad app (and the creator's own): far
+  // quicker than the free cars, so their times go on a separate Pro leaderboard.
+  // A land-speed streamliner: the fastest in a straight line, but it turns wide.
+  { id: 'jet', name: 'Sunstreak', cls: 'Land-speed streamliner', model: 'jet', pro: true, color: '#f4f1ea', accent: '#ff6a13', comY: 0.5, height: 1.6, vmax: 74, accel: 44, grip: 2.05, rear: 1.08, drive: 1, steer: 0.46, steerFall: 28, df: 0.8, brake: 80, hb: 0.36, grassGrip: 0.4, grassV: 20 },
+  // A concept hypercar with glowing light strips: the quickest away and the most grip.
+  { id: 'aurora', name: 'Lumen X', cls: 'Neon concept hypercar', model: 'aurora', pro: true, color: '#2a1650', accent: '#21f0ff', comY: 0.58, height: 1.2, vmax: 68, accel: 50, grip: 2.3, rear: 1.06, drive: 0.55, steer: 0.54, steerFall: 27, df: 1.0, brake: 84, hb: 0.34, grassGrip: 0.45, grassV: 20 },
+  // An angular stealth supercar, set up to slide.
+  { id: 'shade', name: 'Nightshade', cls: 'Stealth drift supercar', model: 'shade', pro: true, color: '#17191f', accent: '#ff2d3d', comY: 0.62, height: 1.25, vmax: 66, accel: 45, grip: 2.0, rear: 0.93, drive: 1, steer: 0.6, steerFall: 24, df: 0.5, brake: 76, hb: 0.2, grassGrip: 0.5, grassV: 22 },
+  // The original: about 30% quicker than the Formula Racer, and it plays its theme on repeat while it's your car.
+  { id: 'agent', name: 'Silver Agent', cls: '1960s British spy GT', model: 'agent', pro: true, color: '#9da5ab', accent: '#3b4048', comY: 0.56, height: 1.5, vmax: 71.25, accel: 46, grip: 2.15, rear: 1.07, drive: 1, steer: 0.52, steerFall: 26, df: 0.9, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20, theme: 'agent-theme.mp3', themeCredit: '“Classy and Dangerous” by Luis_Humanoide (Pixabay)' },
 ];
 const CAR_BY_ID = Object.fromEntries(CARS.map(c => [c.id, c]));
 function carById(id) { return CAR_BY_ID[id] || CARS[0]; }
@@ -2262,6 +2277,82 @@ const MODELS = {
     K.put(M.dark, new THREE.TorusGeometry(0.13, 0.022, 4, 14), 0, 0.62, 0.06, -0.55);
     K.put(M.paint, K.ball(0.18, 10), 0, 1.06, -0.4); K.put(M.dark, K.box(0.26, 0.08, 0.1), 0, 1.06, -0.25);
     for (const x of [-0.7, 0.7]) { wheel(x, 0.75, 0.24, 0.24, true, 'kart'); wheel(x, -0.72, 0.26, 0.32, false, 'kart'); }
+  },
+  // A land-speed streamliner: a long needle body, a bubble canopy, open wheels
+  // under fenders on struts, a tall fin and a glowing jet nozzle.
+  jet({ K, M, wheel }) {
+    const core = [[-2.78, 0.3], [2.7, 0.3], [2.98, 0.4], [2.92, 0.52], [2.3, 0.66], [1.2, 0.8], [0.4, 0.86], [-0.6, 0.9], [-1.8, 0.88], [-2.6, 0.8], [-2.84, 0.62], [-2.84, 0.4]];
+    K.put(M.paint, K.slab(core, 1.4, { bev: 0.06, thick: 0.14, segs: 3, pinch: K.plan({ nose: [0.9, 2.98, 0.72, 0.8], tail: [-1.6, -2.84, 0.32, 1.2] }) }));
+    K.stripe(core, -2.5, 2.6, -0.1, 0.1, 0.012, M.accent);
+    const line = [[0.75, 0.84], [0.25, 1.1], [-0.3, 1.14], [-0.85, 1.04], [-1.35, 0.88]], cab = K.cabin(line, 0.82, 0.34, M.glass, 0.06);
+    K.put(M.dark, K.box(0.5, 0.02, 0.5), 0, 1.0, -0.2); // the driver's headrest shows through
+    // The fin, and the jet nozzle with its glow.
+    K.put(M.accent, K.slab([[-1.3, 0.86], [-2.05, 1.6], [-2.6, 1.66], [-2.78, 0.8]], 0.07, { bev: 0.01, thick: 0.02 }));
+    K.put(M.dark, K.disc(0.27, 0.42, 16), 0, 0.6, -2.82); K.put(M.chrome, new THREE.TorusGeometry(0.27, 0.035, 5, 16), 0, 0.6, -3.03);
+    K.put(M.accentGlow, K.disc(0.2, 0.04, 16), 0, 0.6, -3.04);
+    // Fenders over open wheels, joined to the body by struts.
+    const wh = [[1.8, 0.4, true], [-1.75, 0.44, false]];
+    for (const [z, r] of wh) K.sides(K.flare(z, r, r + 0.03, 0.08), 0.5, 1.02, M.paint, { bev: 0.03, thick: 0.06 });
+    for (const s of [-1, 1]) {
+      for (const [z, r] of wh) { K.put(M.dark, K.box(0.62, 0.06, 0.16), s * 0.6, r + 0.06, z); K.put(M.dark, K.box(0.5, 0.05, 0.12), s * 0.62, r - 0.12, z + 0.05); }
+      K.put(M.light, K.box(0.22, 0.05, 0.06, { tf: 0.02 }), s * 0.14, 0.5, 2.86, -0.3);
+      K.put(M.tail, K.box(0.08, 0.3, 0.05), s * 0.3, 0.6, -2.8);
+      K.put(M.dark, K.box(0.03, 0.2, 0.7), s * 0.62, 0.58, -0.9); // side intakes
+      K.put(M.white, K.side(0.17, 0.012, 16), s * 0.69, 0.6, 0.3);
+    }
+    K.number('1', 0.6, 0.3, () => 0.68, M.dark, 0.7);
+    for (const [z, r, front] of wh) for (const x of [-1.02, 1.02]) wheel(x, z, r, 0.36, front, { t: 'aero', cal: 'accent' });
+  },
+  // A neon concept hypercar: a low wedge, a dark canopy, light bars at both ends
+  // and glowing strips along the sills, a floating wing.
+  aurora({ K, M, wheel }) {
+    const W = 2.42, pinch = K.plan({ nose: [1.2, 2.46, 0.24], tail: [-1.8, -2.42, 0.08], top: [0.62, 0.9, 0.06] }), half = (y, z) => W / 2 * pinch(y, z);
+    const wh = [[1.55, 0.46], [-1.5, 0.48]];
+    const body = [...K.under(-2.36, 2.3, 0.26, wh), [2.44, 0.3], [2.46, 0.42], [1.8, 0.58], [1.0, 0.7], [0.3, 0.76], [-1.0, 0.82], [-2.1, 0.86], [-2.38, 0.8], [-2.42, 0.42]];
+    K.put(M.paint, K.slab(body, W, { bev: 0.05, thick: 0.12, pinch })); K.wells(wh, 0.26, 1.2, 0.05, M.dark);
+    const line = [[1.05, 0.7], [0.2, 1.1], [-0.45, 1.14], [-1.1, 1.0], [-1.95, 0.84]], cab = K.cabin(line, 1.5, 0.34, M.paint);
+    K.screen(line[0], line[1], 0.06, 0.97, 0.06, cab, M.glass); K.screen(line[1], line[2], 0, 1, 0.08, cab, M.glass); K.screen(line[3], line[4], 0.08, 0.85, 0.12, cab, M.dark);
+    K.pane([[0.9, 0.78], [0.2, 1.06], [-0.44, 1.1], [-1.0, 0.98], [-1.2, 0.8]], cab, M.glass);
+    const zf = y => K.edgeZ(body, y, 1) + 0.05, zr = y => K.edgeZ(body, y, -1) - 0.05;
+    K.put(M.accentGlow, K.box(1.9, 0.04, 0.05), 0, 0.5, zf(0.5) - 0.02); // the light bar across the nose
+    K.put(M.tail, K.box(2.1, 0.05, 0.05), 0, 0.74, zr(0.74) + 0.02); K.put(M.accentGlow, K.box(1.4, 0.03, 0.05), 0, 0.64, zr(0.64) + 0.02);
+    K.pane([[-2.2, 0.3], [2.2, 0.3], [2.2, 0.35], [-2.2, 0.35]], half, M.accentGlow, 0.02); // glowing sills
+    K.pane([[-0.95, 0.42], [0.25, 0.64], [-0.95, 0.72]], half, M.dark); // the side blades
+    for (const s of [-1, 1]) {
+      K.put(M.accentGlow, K.box(0.04, 0.04, 1.1), s * (half(0.6, -0.4) + 0.02), 0.6, -0.4, -0.2);
+      K.put(M.dark, K.box(0.5, 0.12, 0.05), s * 0.55, 0.36, zf(0.36) - 0.01);
+      K.put(M.dark, K.box(0.05, 0.38, 0.14), s * 0.62, 1.06, -2.0, 0.25); // wing supports
+      K.put(M.accentGlow, K.box(0.04, 0.36, 0.5, { tf: 0.12 }), s * 1.0, 1.28, -2.12); // glowing wing endplates
+    }
+    K.put(M.paint, K.box(2.0, 0.05, 0.42, { tf: 0.02 }), 0, 1.26, -2.12); K.put(M.accentGlow, K.box(2.0, 0.02, 0.04), 0, 1.24, -1.92);
+    K.put(M.dark, K.box(2.0, 0.2, 0.3, { bb: 0.1 }), 0, 0.32, -2.26);
+    K.put(M.dark, K.box(2.2, 0.04, 0.26), 0, 0.26, 2.32);
+    for (const x of [-1.1, 1.1]) { wheel(x, wh[0][0], wh[0][1], 0.42, true, { t: 'aero', m: 'dark', cal: 'accent' }); wheel(x, wh[1][0], wh[1][1], 0.5, false, { t: 'aero', m: 'dark', cal: 'accent' }); }
+  },
+  // A stealth supercar: flat facets and sharp edges, a dark canopy, red light
+  // slashes front and back, louvres on the bonnet and a big wing.
+  shade({ K, M, wheel }) {
+    const W = 2.34, wh = [[1.45, 0.46], [-1.42, 0.47]];
+    const pinch = K.plan({ nose: [1.4, 2.42, 0.2, 1], tail: [-1.8, -2.42, 0.08, 1], top: [0.7, 0.92, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
+    const body = [...K.under(-2.3, 2.25, 0.3, wh), [2.4, 0.34], [2.42, 0.5], [1.6, 0.74], [0.9, 0.84], [-1.6, 0.9], [-2.32, 0.92], [-2.42, 0.5]];
+    K.put(M.paint, K.slab(body, W, { bev: 0.02, thick: 0.08, segs: 1, curve: 3, pinch })); K.wells(wh, 0.3, 1.16, 0.02, M.dark);
+    const line = [[0.9, 0.82], [0.05, 1.2], [-0.7, 1.22], [-1.95, 0.9]], cab = K.cabin(line, 1.56, 0.3, M.paint, 0.02);
+    K.screen(line[0], line[1], 0.08, 0.96, 0.08, cab, M.glass); K.screen(line[2], line[3], 0.06, 0.9, 0.1, cab, M.dark);
+    K.pane([[0.72, 0.9], [0.08, 1.16], [-0.66, 1.18], [-1.3, 0.92]], cab, M.glass);
+    const zf = y => K.edgeZ(body, y, 1) + 0.04, zr = y => K.edgeZ(body, y, -1) - 0.04;
+    for (const s of [-1, 1]) {
+      K.put(M.accentGlow, K.box(0.5, 0.035, 0.05), s * 0.72, 0.6, zf(0.6) - 0.06, 0, s * 0.35, s * 0.25); // light slashes
+      K.put(M.accentGlow, K.box(0.5, 0.035, 0.05), s * 0.7, 0.8, zr(0.8) + 0.02, 0, 0, -s * 0.25);
+      K.put(M.dark, K.box(0.03, 0.3, 0.8), s * (half(0.56, -0.5) + 0.01), 0.56, -0.5, 0, 0, 0); // side intake
+      K.put(M.accent, K.box(0.03, 0.03, 1.6), s * (half(0.4, 0) + 0.015), 0.4, 0);
+      K.put(M.dark, K.box(0.05, 0.5, 0.16), s * 0.7, 1.12, -2.05, 0.3); // wing supports
+      K.put(M.dark, K.box(0.05, 0.42, 0.62, { tf: 0.16 }), s * 1.08, 1.3, -2.16);
+    }
+    for (let i = 0; i < 4; i++) K.put(M.dark, K.box(0.9, 0.03, 0.06), 0, K.topY(body, 1.6 - i * 0.16) + 0.02, 1.6 - i * 0.16, -0.2); // bonnet louvres
+    K.put(M.dark, K.box(2.2, 0.06, 0.5, { tf: 0.03 }), 0, 1.38, -2.16); K.put(M.accent, K.box(2.2, 0.02, 0.05), 0, 1.42, -1.93);
+    K.put(M.dark, K.box(2.1, 0.22, 0.3, { bb: 0.1 }), 0, 0.34, -2.3); K.put(M.dark, K.box(1.8, 0.12, 0.05), 0, 0.42, zf(0.42) - 0.01);
+    K.put(M.accent, K.box(2.2, 0.03, 0.24), 0, 0.28, 2.3);
+    for (const x of [-1.07, 1.07]) { wheel(x, wh[0][0], wh[0][1], 0.42, true, { t: 'y6', m: 'dark', cal: 'accent' }); wheel(x, wh[1][0], wh[1][1], 0.5, false, { t: 'y6', m: 'dark', cal: 'accent' }); }
   },
   // A 1960s British grand tourer. The body and the cabin are side profiles
   // (length × height, with the wheel arches cut out) pushed out across the car
@@ -3651,12 +3742,12 @@ function goldCount() {
   return goldCache;
 }
 function carEarned(id) { return creator.owner || owned.has(id) || goldCount() >= (CAR_GOLDS[id] || 0); }
-// A car you can drive: earned, and the creator's car only for the creator.
+// A car you can drive: earned, and a Pro car only once it's yours.
 function carUsable(id) { return carAllowed(id) && carEarned(id); }
 // Count the medals again (after a run) and keep any car just earned; returns the new ones.
 function claimCars() {
   goldCache = null; const fresh = [];
-  for (const c of CARS) if (!c.creatorOnly && !owned.has(c.id) && goldCount() >= (CAR_GOLDS[c.id] || 0)) { owned.add(c.id); if (CAR_GOLDS[c.id]) fresh.push(c); }
+  for (const c of CARS) if (!c.pro && !owned.has(c.id) && goldCount() >= (CAR_GOLDS[c.id] || 0)) { owned.add(c.id); if (CAR_GOLDS[c.id]) fresh.push(c); }
   if (fresh.length) store.set('mt.cars', [...owned]);
   return fresh;
 }
@@ -3979,9 +4070,9 @@ function updateHudStatic() {
   const m = world.medals; const pbT = game.pb ? game.pb.time : null;
   const el = $('hud-medals');
   if (!m) { el.innerHTML = '<div class="miss">Route incomplete</div>'; return; }
-  const rows = boardFor(world.track, m);
+  const rows = boardFor(world.track, m, racePro());
   el.innerHTML = ['author', 'gold', 'silver', 'bronze'].map(k => `<div class="${pbT != null && pbT <= m[k] ? 'got' : 'miss'}"><span class="medal-dot m-${k}"></span>${fmtTime(m[k])}</div>`).join('') +
-    `<div class="got" style="margin-top:3px">PB&nbsp;${fmtTime(pbT)}</div>` + (rows && rows.length ? `<div class="got">Record&nbsp;${fmtTime(rows[0].t)}</div>` : '') +
+    `<div class="got" style="margin-top:3px">PB&nbsp;${fmtTime(pbT)}</div>` + (rows && rows.length ? `<div class="got">${racePro() ? 'Pro record' : 'Record'}&nbsp;${fmtTime(rows[0].t)}</div>` : '') +
     (activeChallenge() ? `<div class="got ch">Beat&nbsp;${escapeHtml(activeChallenge().name)}&nbsp;${fmtTime(activeChallenge().t)}</div>` : '');
 }
 function updateDriftHud(car) {
@@ -4052,6 +4143,7 @@ function drawMinimap() {
 // Screens
 // ============================================================================
 function setState(s) {
+  if (game.preview && s !== 'garage') endPreview();
   game.state = s;
   $('menu').hidden = s !== 'menu';
   $('hud').hidden = !(s === 'race' || s === 'paused' || s === 'finished');
@@ -4256,13 +4348,18 @@ function watchTimes(db) {
     refreshTimes();
   }, () => { times.on = false; refreshTimes(); });
 }
-// One track's board, fastest first, one row per player. Shared data is
-// untrusted, so times far quicker than the author medal are left out, and so
-// are times in the creator's car by anyone but the creator.
-function boardFor(tr, medals) {
+// The Pro cars race on a board of their own: the track's key with a "p" on the end.
+function boardKeyOf(tr, pro) { return boardKey(tr) + (pro ? 'p' : ''); }
+// The board the car you're driving goes on.
+function racePro() { return !!carById(settings.car).pro; }
+function raceKey() { return boardKeyOf(world.track, racePro()); }
+// One track's board (or its Pro board), fastest first, one row per player.
+// Shared data is untrusted, so times far quicker than the author medal are left
+// out, and so are times in a car that doesn't belong on that board.
+function boardFor(tr, medals, pro = false) {
   if (!times.on || !medals) return null;
-  const key = boardKey(tr), floor = medals.author * 0.4;
-  const fair = r => !carById(r.c).creatorOnly || (r.uid === community.me ? carAllowed(r.c) : creatorOk(r.uid, r.cr, refreshTimes));
+  const key = boardKeyOf(tr, pro), floor = medals.author * (pro ? 0.3 : 0.4);
+  const fair = r => !!carById(r.c).pro === pro;
   let rows = (times.boards.get(key) || []).filter(r => r.t >= floor && r.t < 3600000 && fair(r));
   const p = times.pending.get(key);
   if (p && community.me) { rows = rows.filter(r => r.uid !== community.me); rows.push({ uid: community.me, ...p }); rows.sort((x, y) => x.t - y.t || x.a - y.a); }
@@ -4273,7 +4370,7 @@ function canPostTimes() { return !!(times.on && community.me && community.canWri
 // top ten goes up with its ghost.
 function postTime(tr, t, car, rec) {
   if (!canPostTimes() || !world.medals) return;
-  const key = boardKey(tr), rows = boardFor(tr, world.medals), cur = rows.find(r => r.uid === community.me);
+  const pro = !!carById(car).pro, key = boardKeyOf(tr, pro), rows = boardFor(tr, world.medals, pro), cur = rows.find(r => r.uid === community.me);
   if (cur && cur.t <= t) return;
   const top = rows.filter(r => r.uid !== community.me && r.t <= t).length < GHOST_TOP && rec.length > 1;
   const ghost = top ? { t, c: car, ...packGhost(rec) } : null;
@@ -4333,17 +4430,21 @@ function boardSummary(rows) {
   const place = rows.findIndex(r => r.uid === community.me);
   return place >= 0 ? ordinal(place + 1) + ' of ' + rows.length : rows.length + (rows.length === 1 ? ' player' : ' players');
 }
-function showBoard(tr) {
-  const key = boardKey(tr), rows = boardFor(tr, trackInfo(tr).medals) || [];
+function showBoard(tr, pro = racePro()) {
+  const key = boardKeyOf(tr, pro), rows = boardFor(tr, trackInfo(tr).medals, pro) || [];
   // The first time you open a board, the record's ghost is switched on for you.
   if (!ghosts.seen.has(key)) { ghosts.seen.add(key); if (rows[0] && rows[0].g && rows[0].uid !== community.me && !pickedFor(key).size) toggleGhost(key, rows[0].uid); }
-  times.modal = tr;
-  openModal(`<div class="eyebrow">${escapeHtml(tr.name)}</div><h2>Leaderboard</h2><div class="lb-head" id="m-lb-head"></div><table class="lb world" id="m-lb"></table>
+  times.modal = tr; times.modalPro = pro;
+  openModal(`<div class="eyebrow">${escapeHtml(tr.name)}</div><h2>Leaderboard</h2>
+    <div class="tabs" id="m-lb-tabs" role="tablist" style="margin:4px 0 8px"><button class="tab${pro ? '' : ' sel'}" data-pro="" role="tab" aria-selected="${!pro}">Standard</button><button class="tab${pro ? ' sel' : ''}" data-pro="1" role="tab" aria-selected="${pro}">★ Pro cars</button></div>
+    <div class="lb-head" id="m-lb-head"></div><table class="lb world" id="m-lb"></table>
     <p class="lb-note" id="m-lb-note" hidden>Switch on Ghost next to a time to race against it (up to ${MAX_RIVALS} at once).</p>
     <div class="row"><button class="btn primary" id="m-race">Race</button><button class="btn" id="m-done">Close</button></div>`);
   renderBoardModal();
   $('m-race').onclick = () => { closeModal(); startTrack(tr); }; $('m-done').onclick = closeModal; $('m-race').focus();
+  $('m-lb-tabs').onclick = e => { const b = e.target.closest('[data-pro]'); if (b && !!b.dataset.pro !== times.modalPro) showBoard(tr, !!b.dataset.pro); };
   $('m-lb').onclick = e => {
+    const key = boardKeyOf(tr, times.modalPro);
     const g = e.target.closest('[data-ghost]'); if (g) { toggleGhost(key, g.dataset.ghost); return; }
     const b = e.target.closest('[data-rm]'); if (!b) return;
     if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Sure?'; return; }
@@ -4351,8 +4452,8 @@ function showBoard(tr) {
   };
 }
 function renderBoardModal() {
-  const tr = times.modal, key = boardKey(tr), rows = boardFor(tr, trackInfo(tr).medals) || [];
-  $('m-lb-head').innerHTML = `<span>Fastest players</span><span>${rows.length ? boardSummary(rows) : ''}</span>`;
+  const tr = times.modal, pro = !!times.modalPro, key = boardKeyOf(tr, pro), rows = boardFor(tr, trackInfo(tr).medals, pro) || [];
+  $('m-lb-head').innerHTML = `<span>${pro ? 'Fastest in Pro cars' : 'Fastest players'}</span><span>${rows.length ? boardSummary(rows) : ''}</span>`;
   $('m-lb').innerHTML = rows.length ? boardHtml(rows, 20, community.owner, key) : '<tr><td class="who">No times yet. Set the first one.</td></tr>';
   $('m-lb-note').hidden = !rows.some(r => r.g && r.uid !== community.me);
   const n = pickedFor(key).size; $('m-race').textContent = n ? `Race ${n} ghost${n > 1 ? 's' : ''}` : 'Race';
@@ -4361,7 +4462,7 @@ function renderBoardModal() {
 // The finish screen's table: the shared board when there is one, otherwise
 // your own best runs on this device.
 function renderFinishBoard() {
-  const { time, board } = game.finish, rows = boardFor(world.track, world.medals), lb = $('fin-lb');
+  const { time, board } = game.finish, rows = boardFor(world.track, world.medals, racePro()), lb = $('fin-lb');
   finishNotes();
   if (mp.race) {
     // A live race: the race's own standings, updating as the others finish.
@@ -4375,8 +4476,8 @@ function renderFinishBoard() {
     return;
   }
   if (rows && rows.length) {
-    $('fin-lb-head').innerHTML = `<span>Leaderboard</span><span>${boardSummary(rows)}</span>`;
-    lb.className = 'lb world'; lb.innerHTML = boardHtml(rows, 8, false, boardKey(world.track)); fillNames(lb);
+    $('fin-lb-head').innerHTML = `<span>${racePro() ? 'Pro leaderboard' : 'Leaderboard'}</span><span>${boardSummary(rows)}</span>`;
+    lb.className = 'lb world'; lb.innerHTML = boardHtml(rows, 8, false, raceKey()); fillNames(lb);
   } else {
     $('fin-lb-head').innerHTML = '<span>Your best runs</span>';
     let marked = false; lb.className = 'lb';
@@ -4384,7 +4485,7 @@ function renderFinishBoard() {
   }
   $('fin-lb-note').hidden = !(times.on && community.me && !canPostTimes() && !game.fromEditor);
 }
-$('fin-lb').addEventListener('click', e => { const g = e.target.closest('[data-ghost]'); if (g) toggleGhost(boardKey(world.track), g.dataset.ghost); });
+$('fin-lb').addEventListener('click', e => { const g = e.target.closest('[data-ghost]'); if (g) toggleGhost(raceKey(), g.dataset.ghost); });
 $('fin-notes').addEventListener('click', e => { if (e.target.closest('[data-rename]')) askName(false); });
 const secs = ms => (ms / 1000).toFixed(2) + ' s';
 // Under the time: a challenge's result, anything the run earned, and how close
@@ -4400,7 +4501,7 @@ function finishNotes() {
     const order = ['bronze', 'silver', 'gold', 'author'], nx = order[order.indexOf(medalFor(t, m)) + 1];
     if (nx && t - m[nx] <= m[nx] * 0.15) out.push(`<b>${secs(t - m[nx])}</b> off ${MEDAL_NAMES[nx]}${nx === 'gold' && nextCar() ? ' (Gold medals unlock cars)' : ''}`);
   }
-  const rows = boardFor(world.track, m);
+  const rows = boardFor(world.track, m, racePro());
   if (rows && rows.length) {
     const ahead = rows.filter(r => r.uid !== community.me && r.t < t), above = ahead[ahead.length - 1];
     if (above) out.push(`<b>${secs(t - above.t)}</b> behind <span data-uid="${escapeHtml(above.uid)}"></span> for ${ordinal(ahead.length)} place`);
@@ -4473,12 +4574,15 @@ function toggleGhost(key, uid) {
 }
 // Show the switched-on ghosts for the track being raced, fetching any not here yet.
 function syncRivals() {
-  const key = world.track && boardKey(world.track), set = !mp.race && key && ghosts.picked.get(key), rows = (set && boardFor(world.track, world.medals)) || [];
   const want = [];
-  if (set) for (const uid of set) {
-    const r = rows.find(x => x.uid === uid); if (!r) continue;
-    const g = ghosts.ready.get(uid + '/' + key + '/' + r.t);
-    if (g) want.push(g); else loadGhost(uid, key, r.t);
+  // Ghosts switched on from either of the track's boards race with you.
+  if (world.track && !mp.race) for (const pro of [false, true]) {
+    const key = boardKeyOf(world.track, pro), set = ghosts.picked.get(key), rows = (set && set.size && boardFor(world.track, world.medals, pro)) || [];
+    if (set) for (const uid of set) {
+      const r = rows.find(x => x.uid === uid); if (!r) continue;
+      const g = ghosts.ready.get(uid + '/' + key + '/' + r.t);
+      if (g) want.push(g); else loadGhost(uid, key, r.t);
+    }
   }
   if (want.length === game.rivals.length && want.every((g, i) => game.rivals[i].g === g)) return;
   for (const r of game.rivals) { scene.remove(r.mesh, r.tag); disposeTree(r.mesh); r.tag.material.map.dispose(); r.tag.material.dispose(); }
@@ -4555,7 +4659,7 @@ function creatorLock() { store.del('mt.creator'); creatorSign().then(() => { toa
 function askCreatorPassword(opts = {}) {
   const login = !!opts.name, label = login ? 'Log in' : 'Unlock';
   openModal((login ? `<div class="eyebrow">Creator account</div><h2>That’s the creator’s name</h2>
-    <p class="empty-note">Type the password to log in as the creator on this device. It also unlocks the ${carById('agent').name} and its theme.</p>` :
+    <p class="empty-note">Type the password to log in as the creator on this device. It also unlocks the Pro cars, with the ${carById('agent').name} and its theme.</p>` :
     `<div class="eyebrow">${carById('agent').name}</div><h2>This car needs a password</h2>`) + `
     <div class="field"><label for="m-pw">Password</label><input id="m-pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
     ${login ? '' : '<p class="empty-note">The right password unlocks it on this device.</p>'}
@@ -4606,8 +4710,60 @@ function creatorChanged() {
   if (game.state === 'garage') renderGarage();
   if (times.on) refreshTimes();
 }
-// The creator's car needs the creator's key (from the password).
-function carAllowed(id) { return !carById(id).creatorOnly || creator.owner; }
+// A Pro car is yours once bought (or for the creator, who has them all).
+function carAllowed(id) { return !carById(id).pro || creator.owner || shop.owned.has(id); }
+
+// ============================================================================
+// The Pro cars are one-off purchases in the iPhone and iPad app (Apple's in-app
+// purchase, through the app's MTStore plugin). What you've bought is kept on
+// this device too, so the cars work offline; the app checks it with Apple each
+// time it starts and when you restore. On the web they stay locked.
+// ============================================================================
+const PRO_CARS = CARS.filter(c => c.pro).map(c => c.id);
+const productOf = id => 'mushtaqtrack.car.' + id, carOfProduct = p => PRO_CARS.find(id => productOf(id) === p);
+function shopPlugin() { const C = window.Capacitor; return (C && C.Plugins && C.Plugins.MTStore) || null; }
+// (Only the app keeps a list of what's bought: a browser can't buy.)
+const shop = { owned: new Set(shopPlugin() ? (store.get('mt.pro', null) || []).filter(id => PRO_CARS.includes(id)) : []), prices: {}, busy: false };
+// Take Apple's list of what this account owns as the truth.
+function shopOwned(ids) {
+  if (!Array.isArray(ids)) return;
+  const had = shop.owned; shop.owned = new Set(ids.map(carOfProduct).filter(Boolean)); store.set('mt.pro', [...shop.owned]);
+  if (game.car) creatorChanged(); // a refunded car goes back in the garage
+  for (const id of shop.owned) if (!had.has(id) && game.state === 'garage') { game.preview = null; selectCar(id); showroomCar(); renderGarage(); }
+}
+function shopStart() {
+  const P = shopPlugin(); if (!P) return;
+  P.products({ ids: PRO_CARS.map(productOf) }).then(r => { for (const p of (r && r.products) || []) { const id = carOfProduct(p.id); if (id) shop.prices[id] = p.price; } if (game.state === 'garage') renderGarage(); }).catch(() => {});
+  P.owned().then(r => shopOwned(r && r.ids)).catch(() => {});
+  if (P.addListener) P.addListener('owned', r => shopOwned(r && r.ids));
+}
+// The buy screen for a Pro car: in the app, Buy and Restore; on the web, where to get it.
+function askBuyCar(id) {
+  const c = carById(id), P = shopPlugin(), price = shop.prices[id];
+  openModal(`<div class="eyebrow">Pro car</div><h2>${escapeHtml(c.name)}</h2>
+    <p class="empty-note">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h. Pro cars are much quicker than the others, so their times go on a separate <b>Pro leaderboard</b>.</p>
+    ${P ? `<p class="empty-note">A one-off purchase${price ? ' of <b>' + escapeHtml(price) + '</b>' : ''}. It’s yours on every device with your Apple account.</p>` : '<p class="empty-note">Pro cars are sold in the MushtaqTrack app for iPhone and iPad, on the App Store.</p>'}
+    <p class="modal-err" id="m-buy-err" hidden></p>
+    <div class="row">${P ? `<button class="btn primary" id="m-buy">${price ? 'Buy for ' + escapeHtml(price) : 'Buy'}</button><button class="btn" id="m-restore">Restore purchases</button>` : ''}${id === 'agent' ? '<button class="btn" id="m-pw">Creator password</button>' : ''}<button class="btn" id="m-done">${P ? 'Not now' : 'Close'}</button></div>`);
+  $('m-done').onclick = closeModal;
+  if ($('m-pw')) $('m-pw').onclick = () => askCreatorPassword();
+  if (!P) return;
+  const err = t => { const e = $('m-buy-err'); if (e) { e.textContent = t; e.hidden = false; } };
+  const run = (btn, job) => {
+    if (shop.busy) return; shop.busy = true; const was = btn.textContent; btn.textContent = 'Please wait…'; $('m-buy-err').hidden = true;
+    job().catch(e => err((e && e.message) || 'The App Store didn’t answer. Try again in a moment.')).finally(() => { shop.busy = false; if (btn.isConnected) btn.textContent = was; });
+  };
+  $('m-buy').onclick = () => run($('m-buy'), async () => {
+    const r = await P.buy({ id: productOf(id) });
+    if (r && r.status === 'bought') { closeModal(); shopOwned(r.ids); if (!shop.owned.has(id)) shop.owned.add(id); game.preview = null; selectCar(id); if (game.state === 'garage') { showroomCar(); renderGarage(); } toast('The ' + c.name + ' is yours!'); SFX.medal('gold'); }
+    else if (r && r.status === 'pending') err('Waiting for approval. The car arrives as soon as the purchase is approved.');
+  });
+  $('m-restore').onclick = () => run($('m-restore'), async () => {
+    const r = await P.restore(); shopOwned(r && r.ids);
+    if (shop.owned.has(id)) { closeModal(); game.preview = null; selectCar(id); if (game.state === 'garage') { showroomCar(); renderGarage(); } toast('Purchases restored'); }
+    else err(shop.owned.size ? 'Purchases restored. This car wasn’t one of them.' : 'There’s nothing to restore on this Apple account.');
+  });
+}
 // Whether a signature on an id is the creator's (false until it has been
 // checked; each then() runs once it passes).
 function creatorOk(id, sig, then) {
@@ -4644,8 +4800,8 @@ function reservedName(n) {
 function nameAllowed(n) { return !reservedName(n) || creator.owner; }
 // Another player's name as everyone sees it: a creator's name only when it's theirs.
 function fairNick(n, id, sig) { return n && (isRude(n) || (reservedName(n) && !creatorOk(id, sig, creatorFound))) ? '' : n; }
-// The car someone in the room is driving, as everyone sees it: the creator's car only for the creator.
-function mpCar(p) { const c = CAR_BY_ID[p.presence.c]; return c && c.creatorOnly && !isCreator(p) ? 'street' : p.presence.c; }
+// The car someone in the room is driving, as everyone sees it.
+function mpCar(p) { return CAR_BY_ID[p.presence.c] ? p.presence.c : 'street'; }
 // The creator driving into a room where others already are: five seconds of the
 // theme for everyone. Players there from the start of this page's time in the
 // room don't count as arriving.
@@ -5561,9 +5717,15 @@ document.querySelector('#menu .tracks').addEventListener('keydown', e => {
 // ============================================================================
 // Garage screen
 // ============================================================================
+// Looking at a Pro car you haven't bought: it's in the showroom, but your own car comes back when you leave.
+function previewCar(id) { game.preview = id; game.car.setSpec(carById(id), carById(id).color); renderGarage(); }
+function endPreview() { game.preview = null; if (game.car) game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); }
 function renderGarage() {
-  const c = carById(settings.car); const st = carStats(c);
-  $('g-name').textContent = c.name; $('g-cls').textContent = c.cls + (c.theme ? ' · plays its theme music on repeat (M mutes)' + (c.themeCredit ? ' · music: ' + c.themeCredit : '') : '');
+  const c = carById(game.preview || settings.car); const st = carStats(c);
+  $('g-name').textContent = (c.pro ? '★ ' : '') + c.name; $('g-cls').textContent = c.cls + (c.pro ? ' · Pro leaderboard' : '') + (c.theme ? ' · plays its theme music on repeat (M mutes)' + (c.themeCredit ? ' · music: ' + c.themeCredit : '') : '');
+  const P = shopPlugin(), price = shop.prices[c.id];
+  $('g-buy').hidden = !game.preview; $('g-buy').textContent = P ? (price ? 'Buy the ' + c.name + ' · ' + price : 'Buy the ' + c.name) : 'Get it in the iPhone and iPad app';
+  $('g-restore').hidden = !P;
   const drive = c.drive >= 0.9 ? 'Rear-wheel drive' : c.drive <= 0.1 ? 'Front-wheel drive' : 'All-wheel drive';
   const row = (label, v, txt) => `<span>${label}</span><div class="bar"><b style="width:${Math.round(v * 100)}%"></b></div><span class="v">${txt}</span>`;
   $('g-stats').innerHTML = row('Top speed', st.speed, Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h') + row('Acceleration', st.accel, c.accel >= 34 ? 'explosive' : c.accel >= 29 ? 'quick' : c.accel >= 25 ? 'brisk' : 'gentle') +
@@ -5574,11 +5736,12 @@ function renderGarage() {
     STREAK_PAINTS.map(p => { const have = streak.paints.includes(p.col); return `<button class="streak${have ? '' : ' locked'}${p.col === settings.paint ? ' sel' : ''}" style="background:${p.col}" data-paint="${p.col}" data-days="${have ? '' : p.days}" aria-label="${p.name} paint${have ? '' : ' (locked)'}" title="${p.name}${have ? '' : ': finish the daily track ' + p.days + ' days in a row'}">${have ? '' : '🔒'}</button>`; }).join('');
   const golds = goldCount(), next = nextCar();
   $('g-gold').textContent = `🏅 ${golds} Gold medal${golds === 1 ? '' : 's'} · ` + (next ? `next: the ${next.car.name} at ${next.need}` : 'every car unlocked');
-  // (The creator's car only shows for the creator.)
-  $('g-cars').innerHTML = CARS.filter(car => !car.creatorOnly || creator.owner).map(car => { const s2 = carStats(car), pw = !carAllowed(car.id), gold = !pw && !carEarned(car.id), locked = pw || gold;
-    return `<button class="car-card ${car.id === c.id ? 'sel' : ''}${locked ? ' locked' : ''}" data-car="${car.id}"${pw ? ' title="Needs a password"' : gold ? ` title="Win ${CAR_GOLDS[car.id]} Gold medals on the official tracks to unlock it"` : ''}>
-    <span class="nm"><span class="chip" style="background:${car.color}"></span>${car.name}</span><span class="cl">${pw ? 'Locked: needs a password' : gold ? `🔒 ${golds} / ${CAR_GOLDS[car.id]} Gold medals` : car.cls} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
-    <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; }).join('');
+  const card = car => { const s2 = carStats(car), buy = !carAllowed(car.id), gold = !buy && !carEarned(car.id), locked = buy || gold;
+    return `<button class="car-card ${car.id === c.id ? 'sel' : ''}${car.pro ? ' pro' : ''}${locked ? ' locked' : ''}" data-car="${car.id}"${gold ? ` title="Win ${CAR_GOLDS[car.id]} Gold medals on the official tracks to unlock it"` : ''}>
+    <span class="nm"><span class="chip" style="background:${car.color}"></span>${car.name}</span><span class="cl">${buy ? `<span class="price">${P ? escapeHtml(shop.prices[car.id] || 'Buy') : 'In the app'}</span> · ${car.cls}` : gold ? `🔒 ${golds} / ${CAR_GOLDS[car.id]} Gold medals` : car.cls} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
+    <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; };
+  $('g-pro').innerHTML = CARS.filter(car => car.pro).map(card).join('');
+  $('g-cars').innerHTML = CARS.filter(car => !car.pro).map(card).join('');
 }
 function openGarage() {
   if (!world.track) loadDemo();
@@ -5587,12 +5750,21 @@ function openGarage() {
   renderGarage();
 }
 function showroomCar() { const { p, yaw } = spawnPoint(); p.addScaledVector(new V3(Math.sin(yaw), 0, Math.cos(yaw)), 16); game.car.reset(p, yaw); }
-$('g-cars').addEventListener('click', e => {
-  const b = e.target.closest('[data-car]'); if (!b) return;
-  if (!carAllowed(b.dataset.car)) { askCreatorPassword(); return; }
-  if (!carEarned(b.dataset.car)) { const k = CAR_GOLDS[b.dataset.car] - goldCount(); toast(`Win ${k} more Gold medal${k > 1 ? 's' : ''} to unlock the ${carById(b.dataset.car).name}`); blip(220, 0.08); return; }
-  selectCar(b.dataset.car); showroomCar(); renderGarage(); blip(560, 0.06);
-});
+function garagePick(e) {
+  const b = e.target.closest('[data-car]'); if (!b) return; const id = b.dataset.car;
+  if (!carAllowed(id)) { if (game.preview === id) askBuyCar(id); else { previewCar(id); showroomCar(); blip(560, 0.06); } return; }
+  if (!carEarned(id)) { const k = CAR_GOLDS[id] - goldCount(); toast(`Win ${k} more Gold medal${k > 1 ? 's' : ''} to unlock the ${carById(id).name}`); blip(220, 0.08); return; }
+  game.preview = null; selectCar(id); showroomCar(); renderGarage(); blip(560, 0.06);
+}
+$('g-cars').addEventListener('click', garagePick); $('g-pro').addEventListener('click', garagePick);
+$('g-buy').onclick = () => { if (game.preview) askBuyCar(game.preview); };
+$('g-restore').onclick = async () => {
+  const P = shopPlugin(); if (!P || shop.busy) return;
+  shop.busy = true; toast('Checking with the App Store…');
+  try { const r = await P.restore(); shopOwned(r && r.ids); toast(shop.owned.size ? 'Purchases restored' : 'There’s nothing to restore on this Apple account.'); }
+  catch (e) { toast('The App Store didn’t answer. Try again in a moment.'); }
+  shop.busy = false; if (game.state === 'garage') renderGarage();
+};
 $('g-paint').addEventListener('click', e => { const b = e.target.closest('[data-paint]'); if (!b) return;
   if (b.dataset.days) { toast(`Finish the daily track ${b.dataset.days} days in a row to unlock this paint`); return; }
   settings.paint = b.dataset.paint; saveSettings(); game.car.setColor(paintFor(game.car.spec)); renderGarage(); });
@@ -5642,12 +5814,12 @@ function trackOfRef(r) {
   return null;
 }
 // The challenge you're racing, if it's for the track you're on.
-function activeChallenge() { const ch = game.challenge; return ch && world.track && ch.key === boardKey(world.track) ? ch : null; }
+function activeChallenge() { const ch = game.challenge; return ch && world.track && ch.base === boardKey(world.track) ? ch : null; }
 // Make sure your best run's ghost is on the leaderboard (only the top ten's are
 // otherwise), so a friend you challenge can race it. Resolves true once it's there.
 function shareGhost(tr, pb) {
   if (!canPostTimes() || !pb || !pb.ghost || pb.ghost.length < 2) return Promise.resolve(false);
-  const key = boardKey(tr), mine = (times.boards.get(key) || []).find(r => r.uid === community.me);
+  const key = boardKeyOf(tr, !!carById(pb.car).pro), mine = (times.boards.get(key) || []).find(r => r.uid === community.me);
   if (!mine || mine.t !== pb.time) return Promise.resolve(false);
   if (mine.g) return Promise.resolve(true);
   const ref = community.db.doc('times/' + community.me);
@@ -5700,8 +5872,8 @@ async function openChallenge(text) {
   const uid = typeof ch.u === 'string' && ch.u.length < 200 ? ch.u : null;
   let name = cleanText(String(ch.n || ''), NICK_MAX) || 'A friend';
   if (isRude(name) || (reservedName(name) && !(uid && typeof ch.cr === 'string' && await creatorVerify(uid, ch.cr)))) name = 'A friend'; // the creator's name only from the creator
-  const car = CAR_BY_ID[ch.c], key = boardKey(tr);
-  game.challenge = { key, t: Math.round(ch.t), name, uid: uid !== community.me ? uid : null, ghost: !!ch.g, track: tr };
+  const car = CAR_BY_ID[ch.c], key = boardKeyOf(tr, !!(car && car.pro));
+  game.challenge = { key, base: boardKey(tr), t: Math.round(ch.t), name, uid: uid !== community.me ? uid : null, ghost: !!ch.g, track: tr };
   openModal(`<div class="eyebrow">Challenge</div><h2>${escapeHtml(name)} challenges you</h2>
     <p class="empty-note">Beat <b>${fmtTime(ch.t)}</b> on <b>${escapeHtml(tr.name)}</b>${car ? ', set in the ' + escapeHtml(car.name) : ''}.${ch.g ? ' You’ll race their ghost.' : ''}</p>
     <div class="row"><button class="btn primary" id="m-go">Race</button><button class="btn" id="m-done">Not now</button></div>`);
@@ -6426,7 +6598,8 @@ window.addEventListener('resize', resize);
 function start() {
   resize(); applyTheme();
   const newPlayer = !settings.nick; // (before anything can change the name)
-  if (!carUsable(settings.car)) { const pw = !carAllowed(settings.car); settings.car = 'street'; saveSettings(); if (pw) setTimeout(() => toast(carById('agent').name + ' is locked: it needs a password'), 1500); }
+  if (!carUsable(settings.car)) { settings.car = 'street'; saveSettings(); }
+  shopStart();
   game.car = new Car(carById(settings.car), paintFor(carById(settings.car)));
   setState('menu'); loadDemo(); updateCarTheme(); creatorSign();
   requestAnimationFrame(t => { last = t; frame(t); });
