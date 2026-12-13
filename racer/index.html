@@ -5804,6 +5804,19 @@ function setBlocked(uid, on) {
   mpSyncCars(); mpLobbyChanged(); refreshTimes();
   if (game.state === 'online') mpRender();
 }
+// Delete everything this player has in the shared lists: their name, times and
+// ghosts, and published tracks. (Times kept on this device stay.)
+async function deleteOnlineData() {
+  const db = community.db, me = community.me; if (!db || !me) return false;
+  try {
+    await times.queue.catch(() => {});
+    const t = await db.doc('times/' + me).get(), best = (t.exists && t.data().best) || {};
+    for (const k of Object.keys(best)) if (best[k] && best[k].g) await ghostRef(me, k).delete();
+    await Promise.all(['times/', 'players/', 'community/'].map(p => db.doc(p + me).delete()));
+    times.pending.clear(); players.sent = settings.nick; // don't put the name straight back
+    return true;
+  } catch (e) { return false; }
+}
 async function sendReport(uid, why, note, tr) {
   if (!community.db || !community.me) return false;
   const data = {
@@ -5859,6 +5872,7 @@ function showSettings() {
     <div class="field"><label for="m-musicvol">Music volume</label><input type="range" id="m-musicvol" min="0" max="100" step="5"></div>
     <label class="toggle"><span>Shadows (turn off on slow devices)</span><input type="checkbox" id="m-shadows"></label>
     ${creator.owner ? `<div class="toggle"><span>Logged in as the creator on this device</span><button class="btn" id="m-lock">Log out</button></div>` : ''}
+    ${community.db && community.me && community.canWrite !== false ? `<div class="toggle"><span>Your name, times, ghosts and tracks online</span><button class="btn" id="m-delonline">Delete</button></div>` : ''}
     ${blocked.size ? `<div class="toggle"><span>${blocked.size} blocked player${blocked.size > 1 ? 's' : ''}</span><button class="btn" id="m-unblock">Unblock all</button></div>` : ''}
     <div class="row"><button class="btn primary" id="m-done">Done</button><button class="btn" id="m-reset">Reset all times</button></div>`);
   $('m-theme').value = settings.theme; $('m-cam').value = settings.cam; $('m-touch').value = settings.touch;
@@ -5883,6 +5897,9 @@ function showSettings() {
   $('m-musicvol').oninput = e => { settings.musicVol = e.target.value / 100; saveSettings(); if (audio.ctx) audio.musicBus.gain.setTargetAtTime(settings.musicVol, audio.ctx.currentTime, 0.05); };
   $('m-shadows').onchange = e => { settings.shadows = e.target.checked; saveSettings(); applyTheme(); };
   $('m-done').onclick = () => { closeModal(); if (game.state === 'paused') $('pause').hidden = false; };
+  if ($('m-delonline')) $('m-delonline').onclick = () => confirmModal('Delete your name, leaderboard times, ghosts and published tracks from the online boards? Your times on this device stay.', 'Delete', async () => {
+    toast('Deleting…'); toast(await deleteOnlineData() ? 'Your online data is deleted. New times you set are posted again.' : 'Could not delete everything. Try again, or email ' + CONTACT + '.');
+  });
   if ($('m-unblock')) $('m-unblock').onclick = () => { $('m-unblock').closest('.toggle').remove(); for (const id of [...blocked]) blocked.delete(id); setBlocked('', false); toast('Everyone is unblocked'); };
   if ($('m-lock')) $('m-lock').onclick = () => { $('m-lock').closest('.toggle').remove(); creatorLock(); }; // which may ask for a new name
   $('m-reset').onclick = () => confirmModal('Delete every time and ghost saved on this device?' + (times.on ? ' Your times on the leaderboard stay.' : ''), 'Delete times', () => {
