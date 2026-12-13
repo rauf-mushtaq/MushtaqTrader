@@ -258,6 +258,12 @@
   .mp-chat b { font-family: var(--display); font-weight: 600; color: var(--muted); margin-right: 6px; }
   .mp-chat .me b { color: var(--signal); }
   .mp-chat .empty-note { font-size: 13px; }
+  /* Other players' names open the player menu (report, block). */
+  [data-who] { cursor: pointer; }
+  [data-who]:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #city-chat.open #cc-log b[data-who] { pointer-events: auto; }
+  .m-err { color: var(--stop); }
+  #modal-body a { color: var(--author); }
   .mp-say { display: flex; gap: 6px; margin-top: -6px; }
   .mp-say input { flex: 1; min-width: 0; background: rgba(0,0,0,0.35); border: 1px solid var(--line); border-radius: 4px; color: var(--text); padding: 8px 10px; font: inherit; font-size: 14px; }
   .mp-say .btn { padding: 8px 14px; font-size: 13px; }
@@ -508,6 +514,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage unavailable */ } },
 };
+// Players blocked on this device: their messages, races and tracks are hidden
+// and their name reads "Blocked player" (see playerMenu).
+const blocked = new Set((Array.isArray(store.get('mt.blocked', [])) ? store.get('mt.blocked', []) : []).filter(s => typeof s === 'string').slice(-500));
+const BLOCKED_NAME = 'Blocked player';
+function isBlocked(uid) { return !!uid && blocked.has(uid); }
+// Where players can report a problem or another player.
+const CONTACT = 'rauf@mywebspace.co.uk';
 
 function fmtTime(ms) {
   if (ms == null || !isFinite(ms)) return '–';
@@ -2461,6 +2474,22 @@ function surfaceAt(tiles, p, maxAbove, maxBelow, kerbs) {
 // the top of the curve) and WALL_H how tall it is. Tunnels keep tall, straight walls
 // (TUNNEL_IN), under their roof.
 const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.2, 0.82], [7.4, 0.7], [7.65, 0.48], [7.95, 0.2], [8.3, -0.1], [8.6, -0.3], [8.9, -0.42], [9.1, -0.45]];
+// A centre line cut into runs of frames [a, b]: a run grows while the frames stay
+// on one straight line with the same sideways and up directions, so anything
+// swept across the road between a and b is flat and needs only one face.
+function straightRuns(cl) {
+  const n = cl.pts.length - 1, out = [], same = (a, c) => {
+    const d = cl.pts[c].clone().sub(cl.pts[a]), len = d.length(); if (len < 1e-6) return false; d.divideScalar(len);
+    for (let i = a + 1; i <= c; i++) {
+      if (cl.side[i].dot(cl.side[a]) < 0.99999 || cl.nrm[i].dot(cl.nrm[a]) < 0.99999) return false;
+      const v = cl.pts[i].clone().sub(cl.pts[a]); if (v.addScaledVector(d, -v.dot(d)).lengthSq() > 1e-4) return false;
+    }
+    return true;
+  };
+  let a = 0;
+  for (let b = 1; b <= n; b++) if (b === n || !same(a, b + 1)) { out.push([a, b]); a = b; }
+  return out;
+}
 const WALL_IN = 6.95, WALL_H = 0.85, TUNNEL_IN = W / 2 - 0.5;
 // Hitting walls and blocks: how much of the speed into the wall comes back as a
 // bounce, how hard the wall grips the car's side (friction), how much a hit off
@@ -2573,9 +2602,12 @@ function buildTrackPhysics(tiles, landings) {
         quadK('road', at(cl, i, l0, 0), at(cl, i, l1, 0), at(cl, i + 1, l1, 0), at(cl, i + 1, l0, 0));
       }
       if (t.type === 'tunnel') quadK('roof', at(cl, i, -W / 2, wallH + 0.01), at(cl, i, W / 2, wallH + 0.01), at(cl, i + 1, W / 2, wallH + 0.01), at(cl, i + 1, -W / 2, wallH + 0.01));
-      // The rounded kerbs along the edges, which a car can ride up.
-      else if (!TYPES[t.type].open) for (const sd of [-1, 1]) for (let k = 0; k < KERB.length - 1; k++) quadK('road', at(cl, i, sd * KERB[k][0], KERB[k][1]), at(cl, i, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, i + 1, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, i + 1, sd * KERB[k][0], KERB[k][1]));
     }
+    // The rounded kerbs along the edges, which a car can ride up. Where a piece runs
+    // straight and level the kerb is one long face instead of one per frame: the
+    // same shape with far fewer triangles (the City's kerbs would otherwise fill
+    // the physics memory).
+    if (t.type !== 'tunnel' && !TYPES[t.type].open) for (const [a, b] of straightRuns(cl)) for (const sd of [-1, 1]) for (let k = 0; k < KERB.length - 1; k++) quadK('road', at(cl, a, sd * KERB[k][0], KERB[k][1]), at(cl, a, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, b, sd * KERB[k + 1][0], KERB[k + 1][1]), at(cl, b, sd * KERB[k][0], KERB[k][1]));
     // The road end you land on after a gap gets a short bevel underneath, so a
     // car that lands a little short rides up onto the road instead of stopping
     // dead against its edge.
@@ -4081,7 +4113,7 @@ function refreshCommunity() { if (game.state === 'menu') renderTrackList(); }
 function communityTracks() {
   const out = [], clean = v => String(v).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
   for (const d of community.docs) for (const p of d.tracks) {
-    if (!p || typeof p.code !== 'string' || p.code.length > 20000) continue;
+    if (!p || typeof p.code !== 'string' || p.code.length > 20000 || isBlocked(d.author)) continue;
     if (!community.decoded.has(p.code)) { let t = null; try { t = decodeTrack(p.code); if (t.tiles.length > 600) t = null; } catch (e) { /* unreadable entry */ } community.decoded.set(p.code, t); }
     const t = community.decoded.get(p.code); if (!t) continue;
     out.push({ ...t, id: 'p.' + clean(d.author) + '.' + clean(p.id), pid: String(p.id), author: d.author, published: +p.published || 0, official: false, community: true });
@@ -4132,7 +4164,7 @@ function watchPlayers(db) {
     mp.chatVer++; if (game.state === 'online') mpRender();
   }, () => {});
 }
-function nickOf(uid) { const e = uid && players.nicks.get(uid); return e ? fairNick(e.n, uid, e.cr) : ''; }
+function nickOf(uid) { if (isBlocked(uid)) return BLOCKED_NAME; const e = uid && players.nicks.get(uid); return e ? fairNick(e.n, uid, e.cr) : ''; }
 function syncNick() {
   const nick = settings.nick, mine = players.nicks.get(community.me);
   if (!players.on || !community.me || community.canWrite === false || players.failed || players.writing || !nick || (mine && mine.n === nick) || players.sent === nick) return;
@@ -4289,7 +4321,7 @@ function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n 
 function boardHtml(rows, n, removable, key) {
   const picked = pickedFor(key);
   const gh = r => r.g && r.uid !== community.me ? `<button class="${picked.has(r.uid) ? 'on' : ''}" data-ghost="${escapeHtml(r.uid)}" aria-pressed="${picked.has(r.uid)}">Ghost</button>` : '';
-  const row = (r, i) => `<tr class="${r.uid === community.me ? 'me' : ''}"><td class="rk">${i + 1}</td><td class="who" data-uid="${escapeHtml(r.uid)}">${r.uid === community.me ? 'You' : ''}</td><td class="car">${CAR_BY_ID[r.c] ? CAR_BY_ID[r.c].name : ''}</td><td class="t">${fmtTime(r.t)}</td><td class="gh">${gh(r)}</td>${removable ? `<td class="x"><button data-rm="${escapeHtml(r.uid)}" aria-label="Remove this time">Remove</button></td>` : ''}</tr>`;
+  const row = (r, i) => `<tr class="${r.uid === community.me ? 'me' : ''}"><td class="rk">${i + 1}</td><td class="who" data-uid="${escapeHtml(r.uid)}"${r.uid !== community.me ? ` data-who="${escapeHtml(r.uid)}"` : ''}>${r.uid === community.me ? 'You' : ''}</td><td class="car">${CAR_BY_ID[r.c] ? CAR_BY_ID[r.c].name : ''}</td><td class="t">${fmtTime(r.t)}</td><td class="gh">${gh(r)}</td>${removable ? `<td class="x"><button data-rm="${escapeHtml(r.uid)}" aria-label="Remove this time">Remove</button></td>` : ''}</tr>`;
   const mine = rows.findIndex(r => r.uid === community.me);
   return rows.slice(0, n).map(row).join('') + (mine >= n ? `<tr class="gap"><td colspan="${removable ? 6 : 5}">⋯</td></tr>` + row(rows[mine], mine) : '');
 }
@@ -4671,7 +4703,7 @@ function mpOpenRaces() {
   const out = [], seen = new Set();
   for (const p of mp.lobby) {
     const a = p.presence && p.presence.race;
-    if (!a || p.sameTab || typeof a.room !== 'string' || !/^race-[a-z0-9]{6}$/.test(a.room) || seen.has(a.room)) continue;
+    if (!a || p.sameTab || isBlocked(p.by) || typeof a.room !== 'string' || !/^race-[a-z0-9]{6}$/.test(a.room) || seen.has(a.room)) continue;
     seen.add(a.room);
     out.push({ room: a.room, by: p.by, nm: fairNick(cleanText(a.nm || '', NICK_MAX), p.by, p.presence.cr), track: cleanText(a.tr || '', 60), n: clamp(a.n | 0, 1, 99), live: !!a.live });
   }
@@ -4743,7 +4775,7 @@ function mpHost() {
 }
 function mpIsHost() { const h = mpHost(); return !!(h && h.sameTab); }
 function mpLive() { return mp.lastN > 0 && mp.peers.some(p => p.presence.st === 'race' && p.presence.n === mp.lastN); }
-function mpName(p) { return withCup(p.sameTab ? 'You' : fairNick(cleanText(p.presence.nm || '', NICK_MAX), p.by, p.presence.cr) || nickOf(p.by) || (p.by && mp.names.get(p.by)) || 'Player', p.by); }
+function mpName(p) { return withCup(p.sameTab ? 'You' : isBlocked(p.by) ? BLOCKED_NAME : fairNick(cleanText(p.presence.nm || '', NICK_MAX), p.by, p.presence.cr) || nickOf(p.by) || (p.by && mp.names.get(p.by)) || 'Player', p.by); }
 function mpPaint(p) { const k = p.presence.k; return typeof k === 'string' && /^#[0-9a-f]{6}$/i.test(k) ? k : '#ffffff'; }
 function mpNames() {
   const ids = [...new Set(mp.peers.map(p => p.by).filter(b => b && !mp.names.has(b)))];
@@ -4856,7 +4888,7 @@ function mpStandings() {
   for (const p of mp.peers) {
     const pr = p.presence; if (p.sameTab || pr.n !== n || (pr.st !== 'race' && pr.st !== 'done')) continue;
     const done = pr.st === 'done' && Number.isFinite(pr.f);
-    rows.push({ name: mpName(p), cr: isCreator(p), car: mpCar(p), done, f: done ? pr.f : null, cp: pr.cp | 0, prog: +pr.p || 0, me: false });
+    rows.push({ name: mpName(p), by: p.by, cr: isCreator(p), car: mpCar(p), done, f: done ? pr.f : null, cp: pr.cp | 0, prog: +pr.p || 0, me: false });
   }
   if (mp.race && mp.race.n === n && mp.status !== 'room') rows.push({ name: 'You', car: game.car.spec.id, done: mp.fin != null, f: mp.fin, cp: game.cpHit.size, prog: mp.prog, me: true });
   if (mp.race && mp.race.n === n) rows.push(...cpuRows());
@@ -4986,7 +5018,7 @@ function mpReadChat() {
       if (!Array.isArray(m) || typeof m[1] !== 'string') continue;
       const key = p.peer + ':' + m[0]; if (mp.chatSeen.has(key)) continue;
       mp.chatSeen.add(key);
-      const text = cleanChat(m[1]); if (text) fresh.push({ by: p.by, nm: cleanText(p.presence.nm || '', NICK_MAX), cr: p.presence.cr, me: p.isMe, text, ts: +m[2] || 0, at: Date.now() });
+      const text = cleanChat(m[1]); if (text && !isBlocked(p.by)) fresh.push({ by: p.by, nm: cleanText(p.presence.nm || '', NICK_MAX), cr: p.presence.cr, me: p.isMe, text, ts: +m[2] || 0, at: Date.now() });
     }
   }
   if (!fresh.length) return;
@@ -5001,10 +5033,14 @@ function mpChatChanged(incoming, n = 0) {
   if (mp.city) cityChatRender();
   else if (inRoom) mpRenderChat(); else if (game.state === 'finished' && mp.race) renderFinishBoard();
 }
+// A chat line's name; other players' names open the player menu (report, block).
+function chatName(c) { return withCup(c.me ? 'You' : fairNick(c.nm, c.by, c.cr) || nickOf(c.by) || (c.by && mp.names.get(c.by)) || 'Player', c.by); }
+function chatWho(c) { return `<b${!c.me && c.by && c.by !== community.me ? ` data-who="${escapeHtml(c.by)}" title="Report or block"` : ''}>${escapeHtml(chatName(c))}</b>`; }
 function mpRenderChat() {
   const el = $('mp-chat'); if (!el || +el.dataset.ver === mp.chatVer) return;
   const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
-  el.innerHTML = mp.chat.length ? mp.chat.map(c => `<div class="${c.me ? 'me' : ''}"><b>${escapeHtml(withCup(c.me ? 'You' : fairNick(c.nm, c.by, c.cr) || nickOf(c.by) || (c.by && mp.names.get(c.by)) || 'Player', c.by))}</b>${escapeHtml(c.text)}</div>`).join('')
+  const chat = mp.chat.filter(c => !isBlocked(c.by));
+  el.innerHTML = chat.length ? chat.map(c => `<div class="${c.me ? 'me' : ''}">${chatWho(c)}${escapeHtml(c.text)}</div>`).join('')
     : '<p class="empty-note">No messages yet. Say hello.</p>';
   el.dataset.ver = mp.chatVer;
   if (atEnd || !el.dataset.seen) { el.scrollTop = el.scrollHeight; el.dataset.seen = '1'; }
@@ -5047,7 +5083,7 @@ function cityChatRender() {
   $('city-chat').hidden = !show; $('touch-chat').hidden = !show;
   if (!show) return;
   $('city-chat').classList.toggle('open', cityChat.open);
-  const now = Date.now(), html = mp.chat.slice(-6).map(c => `<div class="${c.me ? 'me' : ''}${now - (c.at || 0) > 20000 ? ' old' : ''}"><b>${escapeHtml(withCup(c.me ? 'You' : fairNick(c.nm, c.by, c.cr) || nickOf(c.by) || (c.by && mp.names.get(c.by)) || 'Player', c.by))}</b>${escapeHtml(c.text)}</div>`).join('');
+  const now = Date.now(), html = mp.chat.filter(c => !isBlocked(c.by)).slice(-6).map(c => `<div class="${c.me ? 'me' : ''}${now - (c.at || 0) > 20000 ? ' old' : ''}">${chatWho(c)}${escapeHtml(c.text)}</div>`).join('');
   if (html !== cityChat.html) { cityChat.html = html; $('cc-log').innerHTML = html; }
 }
 function cityChatOpen() {
@@ -5369,7 +5405,7 @@ function mpRender() {
     const c = cityDrivers(), rn = rallyNow(); $('mp-city-n').textContent = (c ? c + (c === 1 ? ' person' : ' people') + ' driving now.' : 'No other players there right now, but computer drivers keep it busy.') +
       (rn.phase === 'run' ? ' A City Rally is on now.' : ` Next City Rally in ${Math.max(1, Math.ceil((rn.start - rn.now) / 60000))} min.`);
     const races = mpOpenRaces(), el = $('mp-list');
-    el.innerHTML = races.length ? races.map(r => `<div class="mp-item"><div><b>${r.nm ? escapeHtml(r.nm) + '’s race' : r.by ? `<span data-uid="${escapeHtml(r.by)}"></span>’s race` : 'Open race'}</b><small>${escapeHtml(r.track)} · ${r.n} player${r.n > 1 ? 's' : ''} · ${r.live ? 'racing now' : 'waiting'}</small></div><button class="btn" data-join="${r.room}">Join</button></div>`).join('')
+    el.innerHTML = races.length ? races.map(r => `<div class="mp-item"><div><b${r.by ? ` data-who="${escapeHtml(r.by)}"` : ''}>${r.nm ? escapeHtml(r.nm) + '’s race' : r.by ? `<span data-uid="${escapeHtml(r.by)}"></span>’s race` : 'Open race'}</b><small>${escapeHtml(r.track)} · ${r.n} player${r.n > 1 ? 's' : ''} · ${r.live ? 'racing now' : 'waiting'}</small></div><button class="btn" data-join="${r.room}">Join</button></div>`).join('')
       : '<p class="empty-note">No open races right now. Start a quick race against computer racers, or host one: anyone who opens the game can join it.</p>';
     fillNames(el); return;
   }
@@ -5385,9 +5421,9 @@ function mpRender() {
   const raceN = mp.race ? mp.race.n : mp.lastN, cps = mpCps(mp.race ? mp.race.tr : mp.go && mp.go.tr), standings = mpStandings();
   const inRace = p => p.sameTab ? !!(mp.race && mp.status !== 'room') : raceN > 0 && p.presence.n === raceN && (p.presence.st === 'race' || p.presence.st === 'done');
   const others = mpPlayers().filter(p => !inRace(p));
-  const row = (rk, name, carId, st, me, cr) => `<tr class="${me ? 'me' : ''}"><td class="rk">${rk}</td><td class="who${cr ? ' cr' : ''}">${escapeHtml(cr ? CREATOR.title : name)}</td><td class="car">${CAR_BY_ID[carId] ? CAR_BY_ID[carId].name : ''}</td><td class="st">${st}</td></tr>`;
-  $('mp-players').innerHTML = standings.map((r, i) => row(i + 1, r.name, r.car, mpRaceCell(r, cps), r.me, r.cr)).join('') +
-    others.map(p => row('', mpName(p), p.sameTab ? game.car.spec.id : mpCar(p), p === host ? 'Host' : 'In room', p.sameTab, !p.sameTab && isCreator(p))).join('');
+  const row = (rk, name, carId, st, me, cr, by) => `<tr class="${me ? 'me' : ''}"><td class="rk">${rk}</td><td class="who${cr ? ' cr' : ''}"${!me && by && by !== community.me ? ` data-who="${escapeHtml(by)}"` : ''}>${escapeHtml(cr ? CREATOR.title : name)}</td><td class="car">${CAR_BY_ID[carId] ? CAR_BY_ID[carId].name : ''}</td><td class="st">${st}</td></tr>`;
+  $('mp-players').innerHTML = standings.map((r, i) => row(i + 1, r.name, r.car, mpRaceCell(r, cps), r.me, r.cr, r.by)).join('') +
+    others.map(p => row('', mpName(p), p.sameTab ? game.car.spec.id : mpCar(p), p === host ? 'Host' : 'In room', p.sameTab, !p.sameTab && isCreator(p), p.by)).join('');
   const n = mpPlayers().length; $('mp-count').textContent = n + (n === 1 ? ' player' : ' players');
   const start = $('mp-start'); if (start) start.textContent = live ? 'Start a new race' : mp.lastN ? 'Start next race' : 'Start race';
   const ai = view === 'host' ? mp.ai : host ? clamp(host.presence.ai | 0, 0, 5) : 0, bots = ai ? ` ${ai} computer racer${ai > 1 ? 's' : ''} join${ai > 1 ? '' : 's'} each race.` : '';
@@ -5408,7 +5444,7 @@ function trackCard(tr, ref, actions, note = '') {
   const rows = boardFor(tr, medals);
   return `<div class="track-card" role="button" tabindex="0" data-play="${ref}">
     <div class="meta"><span class="diff ${diff.toLowerCase()}">${diff}</span><span>${ENVS[envFor(tr)].label} · ${(route.length ? (route.length / 1000).toFixed(2) + ' km' : 'unfinished')}</span></div>
-    <div class="name">${escapeHtml(tr.name)}</div>${tr.community ? `<div class="by" data-uid="${escapeHtml(tr.author)}" data-pre="by ">${tr.author === community.me ? 'by you' : ''}</div>` : ''}${note ? `<div class="note">${note}</div>` : ''}
+    <div class="name">${escapeHtml(tr.name)}</div>${tr.community ? `<div class="by" data-uid="${escapeHtml(tr.author)}" data-pre="by "${tr.author !== community.me ? ` data-who="${escapeHtml(tr.author)}" data-track="${ref}" title="Report or block"` : ''}>${tr.author === community.me ? 'by you' : ''}</div>` : ''}${note ? `<div class="note">${note}</div>` : ''}
     <div class="meta"><span class="best"><span class="medal-dot m-${medal}"></span>${pb ? fmtTime(pb.time) : 'No time yet'}</span><span>${MEDAL_NAMES[medal]}</span></div>
     ${rows && rows.length ? `<button class="rec" data-board="${ref}"><span class="l">Record <b>${fmtTime(rows[0].t)}</b> <span data-uid="${escapeHtml(rows[0].uid)}" data-pre="by "></span></span><span>${boardSummary(rows)} ›</span></button>` : ''}
     <div class="actions">${actions}</div>
@@ -5744,6 +5780,70 @@ function confirmModal(msg, okLabel, fn) {
   openModal(`<h2>${msg}</h2><div class="row"><button class="btn primary" id="m-ok">${okLabel}</button><button class="btn" id="m-cancel">Cancel</button></div>`);
   $('m-ok').onclick = () => { closeModal(); fn(); }; $('m-cancel').onclick = closeModal;
 }
+
+// The player menu: tap another player's name (in chat, on a leaderboard, in a
+// race room or under a community track) to report or block them. A report goes
+// to the game's owner (the reports list in the database); blocking only
+// changes this device: their messages, races and tracks are hidden and their
+// name reads "Blocked player".
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('[data-who]');
+  if (!el || !el.dataset.who || el.dataset.who === community.me) return;
+  e.preventDefault(); e.stopPropagation(); // not the card or button underneath
+  playerMenu(el.dataset.who, el.dataset.track);
+}, true);
+// A player's own name as they set it (for a report about a rude name, unfiltered).
+function rawName(uid) {
+  const e = players.nicks.get(uid), c = mp.chat.slice().reverse().find(c => c.by === uid && c.nm);
+  return (e && e.n) || (c && c.nm) || mp.names.get(uid) || '';
+}
+function setBlocked(uid, on) {
+  if (on) blocked.add(uid); else blocked.delete(uid);
+  store.set('mt.blocked', [...blocked].slice(-500));
+  mp.chatVer++; cityChat.html = ''; if (mp.city) cityChatRender(); mpRenderChat();
+  mpSyncCars(); mpLobbyChanged(); refreshTimes();
+  if (game.state === 'online') mpRender();
+}
+async function sendReport(uid, why, note, tr) {
+  if (!community.db || !community.me) return false;
+  const data = {
+    v: 1, about: uid, from: community.me, why, note: cleanText(note || '', 200), name: cleanText(rawName(uid), 40),
+    chat: mp.chat.filter(c => c.by === uid).slice(-5).map(c => c.text),
+    track: tr && tr.community ? { name: cleanText(tr.name || '', 60), pid: cleanText(tr.pid || '', 64) } : null,
+    where: mp.city ? 'city' : mp.r ? 'race' : 'menu', at: Date.now(),
+  };
+  const id = community.me.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + Date.now().toString(36);
+  try { await community.db.collection('reports').doc(id).set(data); return true; } catch (e) { return false; }
+}
+function playerMenu(uid, trackRef) {
+  if (!uid || uid === community.me) return;
+  if (mp.city && game.state === 'race') { cityChatClose(); togglePause(); } // the City doesn't stop for a menu, so pause it
+  if (game.state === 'paused') $('pause').hidden = true;
+  const tr = trackRef ? trackFromRef(trackRef) : null, was = isBlocked(uid), name = was ? BLOCKED_NAME : nickOf(uid) || fairNick(rawName(uid), uid) || 'Player';
+  const reasons = [...(tr ? [['track', 'Offensive track']] : []), ['chat', 'Offensive or abusive messages'], ['name', 'Offensive name'], ['cheat', 'Cheating'], ['other', 'Something else']];
+  openModal(`<div class="eyebrow">Player</div><h2>${escapeHtml(withCup(name, uid))}</h2>
+    ${tr ? `<p class="mp-sub">Their track: ${escapeHtml(tr.name)}</p>` : ''}
+    <div class="field"><label for="m-why">Report for</label><select id="m-why">${reasons.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="m-note">What happened (optional)</label><input id="m-note" maxlength="200" autocomplete="off"></div>
+    ${was ? '' : '<label class="toggle"><span>Also block this player</span><input type="checkbox" id="m-alsoblock" checked></label>'}
+    <p class="lb-note m-err" id="m-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-report">Send report</button><button class="btn" id="m-block">${was ? 'Unblock' : 'Block'}</button><button class="btn" id="m-cancel">Cancel</button></div>
+    <p class="lb-note">Blocking hides their messages, races and tracks on this device. Reports go to the game's developer, or email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`);
+  $('m-report').focus();
+  const done = () => { closeModal(); if (game.state === 'paused') $('pause').hidden = false; };
+  $('m-cancel').onclick = done;
+  $('m-block').onclick = () => { setBlocked(uid, !was); toast(was ? 'Unblocked' : 'Blocked on this device'); done(); };
+  $('m-report').onclick = async () => {
+    const btn = $('m-report'), also = !!($('m-alsoblock') && $('m-alsoblock').checked);
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const ok = await sendReport(uid, $('m-why').value, $('m-note').value, tr);
+    if (also) setBlocked(uid, true);
+    if (ok) { if (btn.isConnected) done(); toast(also ? 'Report sent and player blocked. Thank you.' : 'Report sent. Thank you.'); return; }
+    if (!btn.isConnected) return;
+    btn.disabled = false; btn.textContent = 'Send report';
+    $('m-err').hidden = false; $('m-err').innerHTML = `Couldn't send the report from here${also ? ' (the player is blocked)' : ''}. Please email <a href="mailto:${CONTACT}">${CONTACT}</a> with their name and what happened.`;
+  };
+}
 function showSettings() {
   openModal(`<div class="eyebrow">Garage &amp; display</div><h2>Settings</h2>
     <div class="field"><label for="m-name">Your name</label><input id="m-name" maxlength="${NICK_MAX}" autocomplete="nickname" spellcheck="false"></div>
@@ -5757,6 +5857,7 @@ function showSettings() {
     <div class="field"><label for="m-musicvol">Music volume</label><input type="range" id="m-musicvol" min="0" max="100" step="5"></div>
     <label class="toggle"><span>Shadows (turn off on slow devices)</span><input type="checkbox" id="m-shadows"></label>
     ${creator.owner ? `<div class="toggle"><span>Logged in as the creator on this device</span><button class="btn" id="m-lock">Log out</button></div>` : ''}
+    ${blocked.size ? `<div class="toggle"><span>${blocked.size} blocked player${blocked.size > 1 ? 's' : ''}</span><button class="btn" id="m-unblock">Unblock all</button></div>` : ''}
     <div class="row"><button class="btn primary" id="m-done">Done</button><button class="btn" id="m-reset">Reset all times</button></div>`);
   $('m-theme').value = settings.theme; $('m-cam').value = settings.cam; $('m-touch').value = settings.touch;
   $('m-name').value = settings.nick || '';
@@ -5780,6 +5881,7 @@ function showSettings() {
   $('m-musicvol').oninput = e => { settings.musicVol = e.target.value / 100; saveSettings(); if (audio.ctx) audio.musicBus.gain.setTargetAtTime(settings.musicVol, audio.ctx.currentTime, 0.05); };
   $('m-shadows').onchange = e => { settings.shadows = e.target.checked; saveSettings(); applyTheme(); };
   $('m-done').onclick = () => { closeModal(); if (game.state === 'paused') $('pause').hidden = false; };
+  if ($('m-unblock')) $('m-unblock').onclick = () => { $('m-unblock').closest('.toggle').remove(); for (const id of [...blocked]) blocked.delete(id); setBlocked('', false); toast('Everyone is unblocked'); };
   if ($('m-lock')) $('m-lock').onclick = () => { $('m-lock').closest('.toggle').remove(); creatorLock(); }; // which may ask for a new name
   $('m-reset').onclick = () => confirmModal('Delete every time and ghost saved on this device?' + (times.on ? ' Your times on the leaderboard stay.' : ''), 'Delete times', () => {
     try { Object.keys(localStorage).filter(k => /^mt\d?\.(pb|lb)\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage unavailable */ }
@@ -5796,6 +5898,7 @@ function showHelp() {
       <kbd>Space / Shift</kbd><span>Handbrake. In the air it's an air brake that stops the car spinning.</span>
       <kbd>In the air</kbd><span>Steer to turn the car. It lines itself up to land on its wheels.</span>
       ${mp.room ? `<kbd>Race online</kbd><span>Host a race or join one from the menu to race other players live. The host picks the track and starts it, and everyone gets the same countdown. In a live race R takes you back to your last checkpoint (the clock keeps running).</span>` : ''}
+      ${mp.room || times.on || community.db ? `<kbd>Players</kbd><span>Tap another player's name (in chat, on a leaderboard or under their track) to report them or block them. Blocking hides their messages, races and tracks.</span>` : ''}
       ${times.on ? `<kbd>Ghosts</kbd><span>Open a track's leaderboard (the Record line on its card) or look at the finish screen, and switch on Ghost next to other players' times to race against them.</span>` : ''}
       <kbd>R</kbd><span>Instant restart</span>
       <kbd>Enter</kbd><span>Back to last checkpoint (the clock keeps running)</span>
@@ -5806,6 +5909,7 @@ function showHelp() {
       <kbd>Gamepad</kbd><span>RT gas, LT brake, X handbrake, Y restart, B checkpoint</span>
     </div>
     <p class="empty-note">Pass every checkpoint, in any order, before you cross the finish. Boost pads push you past top speed, and kickers and steep ramps launch you over gaps.</p>
+    <p class="empty-note">Report a problem or a player: <a href="mailto:${CONTACT}">${CONTACT}</a></p>
     <div class="row"><button class="btn primary" id="m-done">Got it</button><button class="btn" id="m-tut">Play the first race</button></div>`);
   $('m-done').onclick = closeModal; $('m-tut').onclick = startTutorial;
 }
@@ -6334,7 +6438,9 @@ $('btn-install').onclick = async () => {
 // Debug/test hooks.
 window.__mt = { Ammo: () => A, routeSpeeds, phys, game, world, nearestOnCentreline, surfaceAt, OFFICIAL, selectCar, events, CARS, TYPES, generateSeq, randomTrack, dailyTrack, turtle, occupied, openGarage, computeRoute, medalTimes, demoInput, physicsTick, loadTrack, spawnPoint, PHYS_DT, setState, startTrack, encodeTrack, decodeTrack, onFinish, boardKey, packGhost, unpackGhost, mp, renderer, scenery, editor, CITY, CITY_COURSES, cityJoin, tilePoint, openEditor, editorTrack, goToCourse, showCourses, cpu, rallyCpu, rallyNow, cityCpuCount, buildCarModel, footprint };
 // Ammo() returns a "thenable" module: wait for it with .then (awaiting it never settles).
-Ammo().then(lib => { initPhysics(lib); $('loading').hidden = true; start(); });
+// Its memory can't grow once it starts, so it gets 128 MB (64 by default) for the
+// City and the biggest community tracks.
+Ammo({ TOTAL_MEMORY: 128 << 20 }).then(lib => { initPhysics(lib); $('loading').hidden = true; start(); });
 </script>
 </body>
 </html>
