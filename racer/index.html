@@ -5812,8 +5812,10 @@ async function sendReport(uid, why, note, tr) {
     track: tr && tr.community ? { name: cleanText(tr.name || '', 60), pid: cleanText(tr.pid || '', 64) } : null,
     where: mp.city ? 'city' : mp.r ? 'race' : 'menu', at: Date.now(),
   };
-  const id = community.me.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) + '-' + Date.now().toString(36);
-  try { await community.db.collection('reports').doc(id).set(data); return true; } catch (e) { return false; }
+  // Filed under the reporter's own id (reports/<id>/sent/<report>): each player can
+  // only add their own, and only the owner can read them.
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try { await community.db.collection('reports/' + community.me + '/sent').doc(id).set(data); return true; } catch (e) { return false; }
 }
 function playerMenu(uid, trackRef) {
   if (!uid || uid === community.me) return;
