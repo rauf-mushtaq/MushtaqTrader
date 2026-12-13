@@ -1762,6 +1762,18 @@ const CARS = [
   { id: 'aurora', name: 'Lumen X', cls: 'Neon concept hypercar', model: 'aurora', pro: true, color: '#2a1650', accent: '#21f0ff', comY: 0.58, height: 1.2, vmax: 68, accel: 50, grip: 2.3, rear: 1.06, drive: 0.55, steer: 0.54, steerFall: 27, df: 1.0, brake: 84, hb: 0.34, grassGrip: 0.45, grassV: 20 },
   // An angular stealth supercar, set up to slide.
   { id: 'shade', name: 'Nightshade', cls: 'Stealth drift supercar', model: 'shade', pro: true, color: '#17191f', accent: '#ff2d3d', comY: 0.62, height: 1.25, vmax: 66, accel: 45, grip: 2.0, rear: 0.93, drive: 1, steer: 0.6, steerFall: 24, df: 0.5, brake: 76, hb: 0.2, grassGrip: 0.5, grassV: 22 },
+  // A gold grand tourer: the fastest all-rounder after the Sunstreak.
+  { id: 'aurum', name: 'Aurum', cls: 'Gold luxury hypercar', model: 'aurum', pro: true, color: '#d9a520', accent: '#15171c', comY: 0.6, height: 1.25, vmax: 72, accel: 47, grip: 2.1, rear: 1.05, drive: 0.6, steer: 0.52, steerFall: 27, df: 0.8, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20 },
+  // A fan in the tail sucks it to the road: the most grip of all, glued through the corners.
+  { id: 'vortex', name: 'Vortex', cls: 'Fan-car track special', model: 'vortex', pro: true, color: '#1f8cff', accent: '#ffffff', comY: 0.55, height: 1.2, vmax: 67, accel: 46, grip: 2.4, rear: 1.08, drive: 1, steer: 0.5, steerFall: 30, df: 1.4, brake: 86, hb: 0.4, grassGrip: 0.4, grassV: 20 },
+  // An eighties wedge with pop-up lights and neon stripes.
+  { id: 'retro', name: 'Vaporline', cls: '1980s neon wedge', model: 'retro', pro: true, color: '#ff3fa4', accent: '#3ff0ff', comY: 0.62, height: 1.3, vmax: 69, accel: 44, grip: 2.05, rear: 1.0, drive: 1, steer: 0.56, steerFall: 25, df: 0.5, brake: 78, hb: 0.28, grassGrip: 0.5, grassV: 22 },
+  // A desert trophy truck: long-travel wheels, flat out on the grass.
+  { id: 'raider', name: 'Dune Raider', cls: 'Desert trophy truck', model: 'raider', pro: true, color: '#e8b04a', accent: '#e0322b', comY: 1.05, height: 2.4, vmax: 66, accel: 44, grip: 1.95, rear: 1.0, drive: 0.5, steer: 0.56, steerFall: 22, df: 0.3, brake: 74, hb: 0.28, grassGrip: 1.0, grassV: 58 },
+  // A winged all-wheel-drive rally special: slides on the tarmac, quick on the grass.
+  { id: 'comet', name: 'Ice Comet', cls: 'All-wheel-drive rally special', model: 'comet', pro: true, color: '#e9f4ff', accent: '#1c63d8', comY: 0.8, height: 2.1, vmax: 65, accel: 46, grip: 1.95, rear: 0.96, drive: 0.5, steer: 0.62, steerFall: 23, df: 0.4, brake: 74, hb: 0.22, grassGrip: 0.95, grassV: 46 },
+  // A go-kart with two rockets strapped on: the quickest away and the sharpest turn-in.
+  { id: 'rocket', name: 'Rocket Kart', cls: 'Rocket-boosted kart', model: 'rocket', pro: true, color: '#ff2d55', accent: '#ffd23f', comY: 0.4, height: 1.2, vmax: 64, accel: 52, grip: 2.4, rear: 1.0, drive: 1, steer: 0.7, steerFall: 34, df: 0.3, brake: 80, hb: 0.14, grassGrip: 0.6, grassV: 24 },
   // The original: about 30% quicker than the Formula Racer, and it plays its theme on repeat while it's your car.
   { id: 'agent', name: 'Silver Agent', cls: '1960s British spy GT', model: 'agent', pro: true, color: '#9da5ab', accent: '#3b4048', comY: 0.56, height: 1.5, vmax: 71.25, accel: 46, grip: 2.15, rear: 1.07, drive: 1, steer: 0.52, steerFall: 26, df: 0.9, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20, theme: 'agent-theme.mp3', themeCredit: '“Classy and Dangerous” by Luis_Humanoide (Pixabay)' },
 ];
@@ -1885,6 +1897,15 @@ function carKit(put) {
       for (let k = 0; k <= 8; k++) { const a = Math.PI * k / 8; pts.push([z + (R + out) * Math.cos(a), yc + (R + out) * Math.sin(a)]); }
       return pts;
     },
+    // The top of a fender round a wheel, `gap` clear of its arch, as `n` facets from front to back
+    // (pushed out so even its flat facets clear the arch).
+    fender(z, r, sill, gap = 0.03, n = 6) {
+      const R = (r + 0.1 + gap) / Math.cos(0.4 * Math.PI / n), yc = Math.max(sill, r + 0.03), out = [];
+      for (let k = 0; k <= n; k++) { const a = Math.PI * (0.1 + 0.8 * k / n); out.push([z + R * Math.cos(a), yc + R * Math.sin(a)]); }
+      return out;
+    },
+    // Dark wheel wells only inside two wings centred x out, `width` across (so they can't show over a low bonnet).
+    wellsAt(wheels, sill, x, width, bev, mat) { for (const [z, r] of wheels) { const R = r + 0.1 - bev - 0.012, yc = Math.max(sill, r + 0.03); K.sides([[z - R, yc], [z, yc, R], [z + R, yc]], width, x, mat, { bev: 0, thick: 0.005, curve: 10 }); } },
     // The same side profile on both sides of the car, centred x out (wings over the wheels).
     sides(pts, width, x, mat, o = {}) { for (const s of [-1, 1]) put(mat, K.slab(pts, width, Object.assign({}, o, { x: s * x }))); },
     // A flat shape ([z, y] points) on both sides of the car, where half(y, z) says the side is.
@@ -2303,20 +2324,22 @@ const MODELS = {
     K.number('1', 0.6, 0.3, () => 0.68, M.dark, 0.7);
     for (const [z, r, front] of wh) for (const x of [-1.02, 1.02]) wheel(x, z, r, 0.36, front, { t: 'aero', cal: 'accent' });
   },
-  // A neon concept hypercar: a low wedge, a dark canopy, light bars at both ends
-  // and glowing strips along the sills, a floating wing.
+  // A neon concept hypercar: a low wedge between fenders, a dark canopy, light
+  // bars at both ends and glowing strips along the sills, a floating wing.
   aurora({ K, M, wheel }) {
-    const W = 2.42, pinch = K.plan({ nose: [1.2, 2.46, 0.24], tail: [-1.8, -2.42, 0.08], top: [0.62, 0.9, 0.06] }), half = (y, z) => W / 2 * pinch(y, z);
-    const wh = [[1.55, 0.46], [-1.5, 0.48]];
-    const body = [...K.under(-2.36, 2.3, 0.26, wh), [2.44, 0.3], [2.46, 0.42], [1.8, 0.58], [1.0, 0.7], [0.3, 0.76], [-1.0, 0.82], [-2.1, 0.86], [-2.38, 0.8], [-2.42, 0.42]];
-    K.put(M.paint, K.slab(body, W, { bev: 0.05, thick: 0.12, pinch })); K.wells(wh, 0.26, 1.2, 0.05, M.dark);
+    const W = 2.42, wx = 0.96, ww = 0.5, wh = [[1.55, 0.46], [-1.5, 0.48]];
+    const pinch = K.plan({ nose: [1.2, 2.46, 0.2], tail: [-1.8, -2.42, 0.06], top: [0.8, 1.15, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
+    const body = [[-2.36, 0.26], [2.3, 0.26], [2.44, 0.3], [2.46, 0.42], [1.8, 0.58], [1.0, 0.7], [0.3, 0.76], [-1.0, 0.82], [-2.1, 0.86], [-2.38, 0.8], [-2.42, 0.42]];
+    K.put(M.paint, K.slab(body, 1.64, { bev: 0.05, thick: 0.12, pinch: K.plan({ nose: [1.2, 2.46, 0.3], tail: [-1.8, -2.42, 0.1] }) }));
+    const wing = [...K.under(-2.36, 2.3, 0.26, wh), [2.44, 0.3], [2.46, 0.42], ...K.fender(1.55, 0.46, 0.26), [0.3, 0.72], [-0.5, 0.76], ...K.fender(-1.5, 0.48, 0.26), [-2.38, 0.8], [-2.42, 0.42]];
+    K.sides(wing, ww, wx, M.paint, { bev: 0.05, thick: 0.1, pinch }); K.wellsAt(wh, 0.26, wx, ww - 0.04, 0.05, M.dark);
     const line = [[1.05, 0.7], [0.2, 1.1], [-0.45, 1.14], [-1.1, 1.0], [-1.95, 0.84]], cab = K.cabin(line, 1.5, 0.34, M.paint);
     K.screen(line[0], line[1], 0.06, 0.97, 0.06, cab, M.glass); K.screen(line[1], line[2], 0, 1, 0.08, cab, M.glass); K.screen(line[3], line[4], 0.08, 0.85, 0.12, cab, M.dark);
     K.pane([[0.9, 0.78], [0.2, 1.06], [-0.44, 1.1], [-1.0, 0.98], [-1.2, 0.8]], cab, M.glass);
     const zf = y => K.edgeZ(body, y, 1) + 0.05, zr = y => K.edgeZ(body, y, -1) - 0.05;
     K.put(M.accentGlow, K.box(1.9, 0.04, 0.05), 0, 0.5, zf(0.5) - 0.02); // the light bar across the nose
     K.put(M.tail, K.box(2.1, 0.05, 0.05), 0, 0.74, zr(0.74) + 0.02); K.put(M.accentGlow, K.box(1.4, 0.03, 0.05), 0, 0.64, zr(0.64) + 0.02);
-    K.pane([[-2.2, 0.3], [2.2, 0.3], [2.2, 0.35], [-2.2, 0.35]], half, M.accentGlow, 0.02); // glowing sills
+    K.pane([[-0.88, 0.3], [0.92, 0.3], [0.92, 0.35], [-0.88, 0.35]], half, M.accentGlow, 0.02); // glowing sills
     K.pane([[-0.95, 0.42], [0.25, 0.64], [-0.95, 0.72]], half, M.dark); // the side blades
     for (const s of [-1, 1]) {
       K.put(M.accentGlow, K.box(0.04, 0.04, 1.1), s * (half(0.6, -0.4) + 0.02), 0.6, -0.4, -0.2);
@@ -2332,10 +2355,12 @@ const MODELS = {
   // A stealth supercar: flat facets and sharp edges, a dark canopy, red light
   // slashes front and back, louvres on the bonnet and a big wing.
   shade({ K, M, wheel }) {
-    const W = 2.34, wh = [[1.45, 0.46], [-1.42, 0.47]];
-    const pinch = K.plan({ nose: [1.4, 2.42, 0.2, 1], tail: [-1.8, -2.42, 0.08, 1], top: [0.7, 0.92, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
-    const body = [...K.under(-2.3, 2.25, 0.3, wh), [2.4, 0.34], [2.42, 0.5], [1.6, 0.74], [0.9, 0.84], [-1.6, 0.9], [-2.32, 0.92], [-2.42, 0.5]];
-    K.put(M.paint, K.slab(body, W, { bev: 0.02, thick: 0.08, segs: 1, curve: 3, pinch })); K.wells(wh, 0.3, 1.16, 0.02, M.dark);
+    const W = 2.34, wx = 0.93, ww = 0.48, wh = [[1.45, 0.46], [-1.42, 0.47]];
+    const pinch = K.plan({ nose: [1.4, 2.42, 0.2, 1], tail: [-1.8, -2.42, 0.06, 1], top: [0.8, 1.15, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
+    const body = [[-2.3, 0.3], [2.25, 0.3], [2.4, 0.34], [2.42, 0.5], [1.6, 0.74], [0.9, 0.84], [-1.6, 0.9], [-2.32, 0.92], [-2.42, 0.5]];
+    K.put(M.paint, K.slab(body, 1.6, { bev: 0.02, thick: 0.08, segs: 1, curve: 3, pinch: K.plan({ nose: [1.4, 2.42, 0.3, 1], tail: [-1.8, -2.42, 0.1, 1] }) }));
+    const wing = [...K.under(-2.3, 2.25, 0.3, wh), [2.4, 0.34], [2.42, 0.5], ...K.fender(1.45, 0.46, 0.3, 0.03, 3), [0.3, 0.84], [-0.5, 0.86], ...K.fender(-1.42, 0.47, 0.3, 0.03, 3), [-2.32, 0.92], [-2.42, 0.5]];
+    K.sides(wing, ww, wx, M.paint, { bev: 0.02, thick: 0.08, segs: 1, curve: 3, pinch }); K.wellsAt(wh, 0.3, wx, ww - 0.04, 0.02, M.dark);
     const line = [[0.9, 0.82], [0.05, 1.2], [-0.7, 1.22], [-1.95, 0.9]], cab = K.cabin(line, 1.56, 0.3, M.paint, 0.02);
     K.screen(line[0], line[1], 0.08, 0.96, 0.08, cab, M.glass); K.screen(line[2], line[3], 0.06, 0.9, 0.1, cab, M.dark);
     K.pane([[0.72, 0.9], [0.08, 1.16], [-0.66, 1.18], [-1.3, 0.92]], cab, M.glass);
@@ -2353,6 +2378,126 @@ const MODELS = {
     K.put(M.dark, K.box(2.1, 0.22, 0.3, { bb: 0.1 }), 0, 0.34, -2.3); K.put(M.dark, K.box(1.8, 0.12, 0.05), 0, 0.42, zf(0.42) - 0.01);
     K.put(M.accent, K.box(2.2, 0.03, 0.24), 0, 0.28, 2.3);
     for (const x of [-1.07, 1.07]) { wheel(x, wh[0][0], wh[0][1], 0.42, true, { t: 'y6', m: 'dark', cal: 'accent' }); wheel(x, wh[1][0], wh[1][1], 0.5, false, { t: 'y6', m: 'dark', cal: 'accent' }); }
+  },
+  // A gold luxury hypercar: a smooth body between fenders, a black roof, chrome strakes, an active wing.
+  aurum({ K, M, wheel }) {
+    const W = 2.44, wx = 0.97, ww = 0.5, wh = [[1.5, 0.45], [-1.48, 0.48]];
+    const pinch = K.plan({ nose: [1.3, 2.5, 0.22], tail: [-1.6, -2.46, 0.1], top: [0.8, 1.15, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
+    const core = [[-2.4, 0.3], [2.38, 0.3], [2.48, 0.34], [2.5, 0.48], [2.0, 0.64], [1.2, 0.76], [0.4, 0.8], [-1.2, 0.86], [-2.2, 0.84], [-2.46, 0.72], [-2.46, 0.4]];
+    K.put(M.paint, K.slab(core, 1.66, { bev: 0.07, thick: 0.12, segs: 3, pinch: K.plan({ nose: [1.3, 2.5, 0.3], tail: [-1.6, -2.46, 0.15] }) }));
+    const wing = [...K.under(-2.4, 2.38, 0.3, wh), [2.48, 0.34], [2.5, 0.48], ...K.fender(1.5, 0.45, 0.3), [0.3, 0.78], [-0.4, 0.8], ...K.fender(-1.48, 0.48, 0.3), [-2.46, 0.72], [-2.46, 0.4]];
+    K.sides(wing, ww, wx, M.paint, { bev: 0.07, thick: 0.12, segs: 3, pinch }); K.wellsAt(wh, 0.3, wx, ww - 0.04, 0.07, M.dark);
+    const line = [[0.95, 0.78], [0.1, 1.16], [-0.6, 1.18], [-1.4, 0.98], [-2.1, 0.84]], cab = K.cabin(line, 1.56, 0.3, M.accent);
+    K.screen(line[0], line[1], 0.06, 0.96, 0.07, cab, M.glass); K.screen(line[2], line[3], 0.1, 0.9, 0.1, cab, M.glass);
+    K.pane([[0.78, 0.84], [0.1, 1.12], [-0.58, 1.14], [-1.15, 0.92]], cab, M.glass);
+    K.stripe(core, 0.8, 2.4, -0.05, 0.05, 0.012, M.accent);
+    const zf = y => K.edgeZ(core, y, 1) + 0.06, zr = y => K.edgeZ(core, y, -1) - 0.06;
+    for (const s of [-1, 1]) {
+      K.put(M.chrome, K.box(0.03, 0.04, 1.4), s * (half(0.52, -0.1) + 0.015), 0.52, -0.1);
+      K.put(M.dark, K.box(0.03, 0.24, 0.55), s * (half(0.6, -0.6) + 0.005), 0.6, -0.6);
+      K.put(M.light, K.box(0.46, 0.05, 0.12, { tf: 0.02 }), s * 0.62, 0.56, zf(0.56) - 0.08);
+      K.put(M.tail, K.box(0.62, 0.05, 0.05), s * 0.5, 0.72, zr(0.72) + 0.02);
+      K.put(M.chrome, K.disc(0.08, 0.16, 10), s * 0.16, 0.44, zr(0.44) + 0.03);
+      K.put(M.dark, K.box(0.05, 0.24, 0.12), s * 0.6, 0.98, -2.1); // wing supports
+    }
+    K.put(M.accent, K.box(1.9, 0.04, 0.34, { tf: 0.02 }), 0, 1.1, -2.14);
+    K.put(M.dark, K.box(1.9, 0.18, 0.28, { bb: 0.1 }), 0, 0.36, -2.36); K.put(M.dark, K.box(1.3, 0.1, 0.05), 0, 0.42, zf(0.42) - 0.01);
+    for (const x of [-1.1, 1.1]) { wheel(x, wh[0][0], wh[0][1], 0.42, true, { t: 'mesh', m: 'dark' }); wheel(x, wh[1][0], wh[1][1], 0.5, false, { t: 'mesh', m: 'dark' }); }
+  },
+  // A fan car: a low wedge with a bubble canopy and a big fan in the tail that sucks it down.
+  vortex({ K, M, wheel }) {
+    const W = 2.4, wx = 0.95, ww = 0.5, wh = [[1.6, 0.42], [-1.45, 0.46]];
+    const pinch = K.plan({ nose: [1.0, 2.5, 0.24, 1.4], top: [0.8, 1.1, 0.08] }), half = (y, z) => W / 2 * pinch(y, z);
+    const core = [[-2.34, 0.24], [2.38, 0.24], [2.48, 0.28], [2.5, 0.36], [1.6, 0.54], [0.6, 0.7], [-1.0, 0.8], [-2.2, 0.98], [-2.34, 0.96]];
+    K.put(M.paint, K.slab(core, 1.6, { bev: 0.05, thick: 0.12, pinch: K.plan({ nose: [1.0, 2.5, 0.4, 1.4] }) }));
+    const wing = [...K.under(-2.34, 2.38, 0.24, wh), [2.48, 0.28], [2.5, 0.36], ...K.fender(1.6, 0.42, 0.24), [0.4, 0.72], [-0.4, 0.78], ...K.fender(-1.45, 0.46, 0.24), [-2.2, 0.98], [-2.34, 0.96]];
+    K.sides(wing, ww, wx, M.paint, { bev: 0.05, thick: 0.1, pinch }); K.wellsAt(wh, 0.24, wx, ww - 0.04, 0.05, M.dark);
+    const line = [[0.7, 0.68], [0.05, 1.08], [-0.6, 1.1], [-1.4, 0.86]]; K.cabin(line, 1.3, 0.3, M.glass, 0.06);
+    K.put(M.dark, K.box(0.5, 0.02, 0.4), 0, 0.98, -0.3);
+    K.stripe(core, 1.0, 2.45, -0.12, 0.12, 0.012, M.accent);
+    K.pane([[-0.86, 0.24], [0.98, 0.24], [0.98, 0.3], [-0.86, 0.3]], half, M.accent, 0.02); // the skirts
+    // The fan: a dark disc in a chrome ring, its blades and hub.
+    const fz = -2.36, fy = 0.6;
+    K.put(M.dark, K.disc(0.36, 0.06, 18), 0, fy, fz); K.put(M.chrome, new THREE.TorusGeometry(0.36, 0.035, 5, 18), 0, fy, fz - 0.04);
+    for (let k = 0; k < 7; k++) K.put(M.accent, K.box(0.08, 0.26, 0.02).translate(0, 0.17, 0), 0, fy, fz - 0.05, 0, 0.25, k * 2 * Math.PI / 7);
+    K.put(M.chrome, K.disc(0.07, 0.06, 10), 0, fy, fz - 0.07);
+    const zf = y => K.edgeZ(core, y, 1) + 0.05, zr = y => K.edgeZ(core, y, -1) - 0.05;
+    for (const s of [-1, 1]) {
+      K.put(M.white, K.side(0.22, 0.012, 16), s * (half(0.52, -0.3) + 0.01), 0.52, -0.3);
+      K.put(M.light, K.box(0.3, 0.04, 0.1, { tf: 0.02 }), s * 0.6, 0.4, zf(0.4) - 0.06);
+      K.put(M.tail, K.box(0.24, 0.06, 0.05), s * 0.6, 0.88, zr(0.88) + 0.02);
+    }
+    K.number('7', 0.52, -0.3, (y, z) => half(y, z) + 0.01, M.dark, 0.7);
+    for (const x of [-1.08, 1.08]) { wheel(x, wh[0][0], wh[0][1], 0.4, true, { t: 'aero', cal: 'accent' }); wheel(x, wh[1][0], wh[1][1], 0.48, false, { t: 'aero', cal: 'accent' }); }
+  },
+  // An eighties wedge: flat facets, pop-up headlights, louvres over the rear window, neon stripes.
+  retro({ K, M, wheel }) {
+    const W = 2.36, wx = 0.94, ww = 0.48, wh = [[1.45, 0.42], [-1.42, 0.44]];
+    const pinch = K.plan({ nose: [1.6, 2.42, 0.1, 1], top: [0.8, 1.1, 0.06] }), half = (y, z) => W / 2 * pinch(y, z);
+    const core = [[-2.28, 0.3], [2.3, 0.3], [2.4, 0.34], [2.42, 0.5], [1.4, 0.72], [0.7, 0.78], [-1.6, 0.86], [-2.3, 0.88], [-2.32, 0.4]];
+    K.put(M.paint, K.slab(core, 1.62, { bev: 0.03, thick: 0.1, segs: 1, curve: 4, pinch: K.plan({ nose: [1.6, 2.42, 0.12, 1] }) }));
+    const wing = [...K.under(-2.26, 2.3, 0.3, wh), [2.4, 0.34], [2.42, 0.5], ...K.fender(1.45, 0.42, 0.3, 0.02, 3), [0.3, 0.8], [-0.5, 0.82], ...K.fender(-1.42, 0.44, 0.3, 0.02, 3), [-2.3, 0.88], [-2.32, 0.4]];
+    K.sides(wing, ww, wx, M.paint, { bev: 0.03, thick: 0.08, segs: 1, curve: 4, pinch }); K.wellsAt(wh, 0.3, wx, ww - 0.04, 0.03, M.dark);
+    const line = [[0.7, 0.8], [-0.1, 1.24], [-0.8, 1.26], [-1.9, 0.88]], cab = K.cabin(line, 1.6, 0.22, M.paint, 0.03);
+    K.screen(line[0], line[1], 0.08, 0.95, 0.08, cab, M.glass); K.screen(line[2], line[3], 0.05, 0.92, 0.1, cab, M.glass);
+    K.pane([[0.55, 0.88], [-0.08, 1.2], [-0.78, 1.22], [-1.3, 0.9]], cab, M.glass);
+    for (let i = 0; i < 6; i++) { const t = 0.1 + i * 0.15, z = line[2][0] + (line[3][0] - line[2][0]) * t, y = line[2][1] + (line[3][1] - line[2][1]) * t; K.put(M.dark, K.box(1.1, 0.03, 0.08), 0, y + 0.06, z); }
+    K.pane([[-0.85, 0.5], [0.85, 0.5], [0.85, 0.55], [-0.85, 0.55]], half, M.accentGlow, 0.02);
+    K.pane([[-0.85, 0.44], [0.85, 0.44], [0.85, 0.46], [-0.85, 0.46]], half, M.accentGlow, 0.02);
+    const zf = y => K.edgeZ(core, y, 1) + 0.05, zr = y => K.edgeZ(core, y, -1) - 0.05;
+    for (const s of [-1, 1]) {
+      const zl = 1.95, yl = K.topY(core, zl) + 0.07; // pop-up headlights, up
+      K.put(M.paint, K.box(0.5, 0.12, 0.34, { tf: 0.05 }), s * 0.52, yl, zl); K.put(M.light, K.box(0.42, 0.08, 0.02), s * 0.52, yl, zl + 0.18);
+      K.put(M.dark, K.box(0.03, 0.16, 0.5), s * (half(0.62, -0.6) + 0.005), 0.62, -0.6); // side vents
+    }
+    K.put(M.tail, K.box(2.0, 0.1, 0.05), 0, 0.74, zr(0.74) + 0.02); K.put(M.accentGlow, K.box(2.0, 0.02, 0.05), 0, 0.66, zr(0.66) + 0.02);
+    K.put(M.accentGlow, K.box(1.6, 0.03, 0.04), 0, 0.42, zf(0.42) - 0.02); K.put(M.dark, K.box(1.4, 0.06, 0.04), 0, 0.36, zf(0.36) - 0.01);
+    K.put(M.paint, K.box(2.1, 0.07, 0.32, { tf: 0.05 }), 0, 0.94, -2.16); // the duck-tail spoiler
+    K.put(M.dark, K.box(2.0, 0.12, 0.2), 0, 0.36, -2.3);
+    for (const x of [-1.05, 1.05]) { wheel(x, wh[0][0], wh[0][1], 0.38, true, { t: 'mesh', m: 'white', cal: 'accent' }); wheel(x, wh[1][0], wh[1][1], 0.42, false, { t: 'mesh', m: 'white', cal: 'accent' }); }
+  },
+  // A desert trophy truck: big flared fenders over long-travel wheels, a cage and spare tyre in the bed, a roof light bar.
+  raider({ K, M, wheel }) {
+    const W = 2.36, wh = [[1.75, 0.6], [-1.6, 0.6]], pinch = K.plan({ nose: [1.9, 2.72, 0.14], top: [1.3, 1.62, 0.06] }), half = (y, z) => W / 2 * pinch(y, z);
+    const body = [...K.under(-2.6, 2.6, 0.7, wh), [2.7, 0.8], [2.72, 1.12], [2.3, 1.42], [1.4, 1.52], [0.9, 1.56], [-0.6, 1.58], [-0.6, 1.5], [-2.58, 1.5], [-2.66, 1.42], [-2.66, 0.8]];
+    K.put(M.paint, K.slab(body, W, { bev: 0.05, thick: 0.1, pinch })); K.wells(wh, 0.7, 1.16, 0.05, M.dark);
+    for (const [z] of wh) K.sides(K.flare(z, 0.6, 0.7, 0.16), 0.2, W / 2 + 0.04, M.accent, { bev: 0.02, thick: 0.05 });
+    const line = [[0.95, 1.55], [0.4, 2.12], [-0.3, 2.16], [-0.45, 2.12], [-0.55, 1.56]], cab = K.cabin(line, 2.0, 0.1, M.paint);
+    K.screen(line[0], line[1], 0.1, 0.92, 0.1, cab, M.glass); K.screen(line[3], line[4], 0.15, 0.8, 0.2, cab, M.glass);
+    K.pane([[0.82, 1.64], [0.43, 2.06], [-0.36, 2.1], [-0.36, 1.64]], cab, M.glass);
+    K.put(M.tire, new THREE.CylinderGeometry(0.42, 0.42, 0.26, 14), 0, 1.66, -1.75); K.put(M.hub, new THREE.CylinderGeometry(0.2, 0.2, 0.28, 10), 0, 1.66, -1.75); // the spare
+    const zf = y => K.edgeZ(body, y, 1) + 0.05;
+    for (const s of [-1, 1]) {
+      K.put(M.paint, K.box(0.1, 0.3, 2.0), s * (W / 2 - 0.06), 1.64, -1.6); // the bed sides
+      K.put(M.dark, new THREE.CylinderGeometry(0.04, 0.04, 0.62, 6), s * 0.9, 1.82, -2.45); K.put(M.dark, K.disc(0.04, 2.0, 6), s * 0.9, 2.12, -1.45); // the cage
+      K.put(M.light, K.box(0.34, 0.14, 0.05), s * 0.8, 1.24, zf(1.24) - 0.01); K.put(M.tail, K.box(0.16, 0.3, 0.05), s * 0.98, 1.3, -2.69);
+      K.put(M.dark, K.box(0.2, 0.16, 0.16), s * 1.14, 1.82, 0.84);
+    }
+    K.put(M.dark, K.side(0.04, 1.84, 6), 0, 2.12, -2.45);
+    K.put(M.dark, K.box(1.4, 0.3, 0.04), 0, 1.2, zf(1.2) - 0.01); K.put(M.dark, K.box(2.2, 0.26, 0.2), 0, 0.9, 2.74); K.put(M.dark, K.box(2.2, 0.22, 0.2), 0, 0.92, -2.72);
+    K.put(M.dark, K.box(1.8, 0.12, 0.16), 0, 2.26, 0.2); K.put(M.light, K.box(1.7, 0.08, 0.04), 0, 2.26, 0.29);
+    K.number('77', 1.12, 0.15, half, M.dark, 0.8);
+    for (const x of [-1.14, 1.14]) { wheel(x, wh[0][0], 0.6, 0.5, true, { t: 'beadlock', tread: true }); wheel(x, wh[1][0], 0.6, 0.5, false, { t: 'beadlock', tread: true }); }
+  },
+  // A rally special: the rally hatch with a big wing, a splitter and a race number.
+  comet(a) {
+    const { K, M } = a; MODELS.rally(a);
+    for (const s of [-1, 1]) K.put(M.dark, K.box(0.06, 0.26, 0.16), s * 0.62, 1.86, -1.82, 0.3);
+    K.put(M.accent, K.box(2.0, 0.06, 0.42, { tf: 0.03 }), 0, 2.0, -1.88);
+    K.put(M.accent, K.box(2.2, 0.04, 0.3), 0, 0.36, 1.96);
+    K.number('5', 0.78, 0, () => 1.13, M.white, 1);
+  },
+  // A go-kart with two rockets either side of the seat, glowing nozzles and a little wing.
+  rocket(a) {
+    const { K, M } = a; MODELS.kart(a);
+    for (const s of [-1, 1]) {
+      K.put(M.accent, K.disc(0.12, 0.8, 10), s * 0.36, 0.62, -0.78);
+      K.put(M.white, new THREE.ConeGeometry(0.12, 0.3, 10).rotateX(Math.PI / 2), s * 0.36, 0.62, -0.23);
+      K.put(M.dark, K.disc(0.1, 0.12, 10), s * 0.36, 0.62, -1.24); K.put(M.accentGlow, K.disc(0.08, 0.02, 10), s * 0.36, 0.62, -1.31);
+      K.put(M.paint, K.box(0.02, 0.2, 0.24, { tf: 0.14 }), s * 0.36, 0.8, -1.04);
+      K.put(M.dark, K.box(0.04, 0.3, 0.06), s * 0.5, 0.82, -1.0);
+    }
+    K.put(M.paint, K.box(1.2, 0.04, 0.28, { tf: 0.02 }), 0, 0.98, -1.02);
   },
   // A 1960s British grand tourer. The body and the cabin are side profiles
   // (length × height, with the wheel arches cut out) pushed out across the car
