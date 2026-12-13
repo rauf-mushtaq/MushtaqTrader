@@ -175,6 +175,7 @@
   #touch button.on { background: rgba(255,210,63,0.5); border-color: var(--signal); transform: scale(0.96); }
   #touch .gas.on { background: rgba(62,227,138,0.5); } #touch .brake.on { background: rgba(255,84,104,0.5); } #touch .drift.on { background: rgba(98,240,255,0.45); }
   #touch #touch-pause { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: 60px; height: 46px; border-radius: 12px; font-size: 17px; }
+  #touch #touch-cp { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 56px); transform: translateX(-50%); width: 60px; height: 46px; border-radius: 12px; font-size: 24px; }
   #touch #touch-chat { position: absolute; left: calc(50% + 40px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); width: 72px; height: 46px; border-radius: 12px; font-size: 14px; }
   body.touchui #hud-keys { display: none; }
   body.touchui #hud-speed { bottom: auto; top: max(14px, env(safe-area-inset-top, 0px)); right: calc(max(14px, env(safe-area-inset-right, 0px)) + 164px); }
@@ -326,6 +327,7 @@
     #touch button { --w: 78px; }
     #touch #touch-pause { bottom: auto; top: calc(max(14px, env(safe-area-inset-top, 0px)) + 58px); left: max(14px, env(safe-area-inset-left, 0px)); transform: none; position: fixed; }
     #touch #touch-chat { bottom: auto; top: calc(max(14px, env(safe-area-inset-top, 0px)) + 58px); left: calc(max(14px, env(safe-area-inset-left, 0px)) + 70px); position: fixed; }
+    #touch #touch-cp { bottom: auto; top: calc(max(14px, env(safe-area-inset-top, 0px)) + 58px); left: calc(max(14px, env(safe-area-inset-left, 0px)) + 152px); transform: none; position: fixed; }
     body.touchui #city-chat { top: calc(max(14px, env(safe-area-inset-top, 0px)) + 112px); width: min(300px, 60vw); }
     #hud-hint:not(.count) { white-space: normal; width: max-content; max-width: calc(100% - 40px); text-align: center; font-size: 15px; }
   }
@@ -367,6 +369,7 @@
 <div id="touch" hidden>
   <div class="grp steer"><button data-k="left" aria-label="Steer left">◀<span>Left</span></button><button data-k="right" aria-label="Steer right">▶<span>Right</span></button></div>
   <button id="touch-pause" aria-label="Pause">II</button>
+  <button id="touch-cp" aria-label="Back to the last checkpoint" title="Back to the last checkpoint">↺</button>
   <button id="touch-chat" aria-label="Chat" hidden>Chat</button>
   <div class="grp pedals"><button data-k="drift" class="drift" aria-label="Drift">Drift</button><button data-k="brake" class="brake" aria-label="Brake">▼<span>Brake</span></button><button data-k="gas" class="gas" aria-label="Accelerate">▲<span>Gas</span></button></div>
 </div>
@@ -3565,7 +3568,7 @@ function refreshTouch() {
 }
 const touchEl = $('touch');
 touchEl.addEventListener('pointerdown', e => {
-  if (e.target.closest('#touch-pause, #touch-chat')) return;
+  if (e.target.closest('#touch-pause, #touch-chat, #touch-cp')) return;
   e.preventDefault(); initAudio();
   try { touchEl.setPointerCapture(e.pointerId); } catch (err) { /* capture not supported */ }
   touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); refreshTouch();
@@ -3576,7 +3579,7 @@ touchEl.addEventListener('contextmenu', e => e.preventDefault());
 // Stop Safari zooming the page during play. The driving buttons turn off its touch
 // gestures (two quick taps on Left, or two fingers on the controls, would zoom);
 // anywhere else a quick second tap still works but doesn't zoom; and pinching does nothing.
-touchEl.addEventListener('touchstart', e => { if (!e.target.closest('#touch-pause, #touch-chat')) e.preventDefault(); }, { passive: false });
+touchEl.addEventListener('touchstart', e => { if (!e.target.closest('#touch-pause, #touch-chat, #touch-cp')) e.preventDefault(); }, { passive: false });
 let lastTapEnd = 0, tapFrom = null;
 document.addEventListener('touchstart', e => { const t = e.touches[0]; tapFrom = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
 document.addEventListener('touchend', e => {
@@ -3589,6 +3592,7 @@ document.addEventListener('touchend', e => {
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 $('touch-pause').addEventListener('click', () => togglePause());
+$('touch-cp').addEventListener('click', () => { if (game.state === 'race') respawn(); }); // what Enter does
 function releaseTouch() { touchPointers.clear(); refreshTouch(); }
 
 // ============================================================================
@@ -4211,7 +4215,7 @@ const MAX_TIMES = 400; // tracks kept per player; the oldest drop off
 const times = { on: false, boards: new Map(), pending: new Map(), canPost: true, queue: Promise.resolve(), modal: null, swept: false };
 // Board keys start with BOARD_V; it changes when every board starts again, and
 // times under an older key are then cleared (see dropOldTimes).
-const BOARD_V = 'M';
+const BOARD_V = 'N'; // N: cleared for the App Store launch
 function boardKey(tr) {
   const s = '5|' + tr.tiles.map(t => [t.type, t.x, t.z, t.l, t.r].join(',')).sort().join(';');
   return BOARD_V + hashStr(s).toString(36) + hashStr(s + '#').toString(36);
@@ -5735,7 +5739,7 @@ const TUTORIAL = { id: 't_first', name: 'First Race', diff: 'Tutorial', env: 'su
 const TUT_TIPS = [
   ['start', 1, 'Hold <kbd>W</kbd> or <kbd>↑</kbd> to drive', 'Hold <b>Gas</b> to drive'],
   ['bigturn', 1, 'Steer with <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd>', 'Steer with <b>◀</b> and <b>▶</b>'],
-  ['checkpoint', 1, 'Checkpoint! If you crash, <kbd>Enter</kbd> puts you back here', 'Checkpoint! If you flip over, you’re put back here'],
+  ['checkpoint', 1, 'Checkpoint! If you crash, <kbd>Enter</kbd> puts you back here', 'Checkpoint! If you crash, <b>↺</b> puts you back here'],
   ['turn', 1, 'Tight turns: brake with <kbd>S</kbd>, or hold <kbd>Space</kbd> as you turn to drift', 'Tight turns: <b>Brake</b>, or hold <b>Drift</b> as you turn'],
   ['boost', 1, 'Boost pad, then a ramp: stay flat out!', 'Boost pad, then a ramp: keep holding <b>Gas</b>!'],
   ['gap', 1, 'In the air, steer to line up your landing', 'In the air, steer to line up your landing'],
@@ -5910,6 +5914,11 @@ function showSettings() {
 function showHelp() {
   openModal(`<div class="eyebrow">How to drive</div><h2>Controls</h2>
     <div class="help-grid">
+      ${touchUI() ? `<kbd>◀ ▶</kbd><span>Steer</span>
+      <kbd>Gas / Brake</kbd><span>Drive (the clock starts on your first touch). Hold Brake to stop, then reverse</span>
+      <kbd>Drift</kbd><span>Hold it as you turn in to slide the tail out, then straighten up for a small boost. In the air it stops the car spinning</span>
+      <kbd>↺</kbd><span>Back to the last checkpoint (the clock keeps running). In the City, back on your wheels</span>
+      <kbd>II</kbd><span>Pause: restart, settings, or leave</span>` : ''}
       <kbd>W / ↑</kbd><span>Accelerate (the clock starts on your first input)</span>
       <kbd>S / ↓</kbd><span>Brake, then reverse</span>
       <kbd>A D / ← →</kbd><span>Steer</span>
@@ -6371,7 +6380,7 @@ function frame(now) {
     if (st === 'race' && game.started) {
       game.offTrack = car.grounded && car.surf === 'grass' && !world.track.free ? (game.offTrack || 0) + dt : 0;
       const hint = $('hud-hint'), away = world.track.free && car.grounded && outOfTown(car.pos);
-      if (game.offTrack > 0.8) { hint.hidden = false; hint.innerHTML = 'Off the road · press <b>Enter</b> for last checkpoint'; }
+      if (game.offTrack > 0.8) { hint.hidden = false; hint.innerHTML = touchUI() ? 'Off the road · tap <b>↺</b> for last checkpoint' : 'Off the road · press <b>Enter</b> for last checkpoint'; }
       else if (away) { hint.hidden = false; hint.innerHTML = document.body.classList.contains('touchui') ? 'Out of town · <b>Pause</b> to go back' : 'Out of town · <b>R</b> to go back'; }
       else if (!hint.hidden) hint.hidden = true;
     }
