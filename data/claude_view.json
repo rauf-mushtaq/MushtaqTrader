@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-11T21:52:47Z",
+  "updated": "2026-12-14T08:53:15Z",
   "author": "Claude",
-  "based_on_data": "2026-12-11T21:51:13Z",
-  "headline": "Nasdaq jumps 1% as tech rallies, but the index still notches a losing week",
-  "summary": "The Nasdaq jumped 1% on Friday as tech stocks rallied, but the index still notched a losing week (CNBC). SPY rose about 0.3% and QQQ 1.3%, with Micron +6.6%, Netflix +3.2%, Arm +3.2%, AMD +3.1% and Nvidia +1.6%, while Dell fell 8.8%. Next week brings more inflation data and AI earnings as hopes of a year-end rally dim (CNBC), and Fed officials were split, with Goolsbee worried inflation is getting worse and Waller pressing the case for more hikes. The backdrop still reads Cautious. TSMC now tops the dip picks, and Chevron and Exxon have joined the list. Sell-offs can resume, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-14T08:50:08Z",
+  "headline": "Stock futures rise after a losing week; Trump says the US could go on the 'offensive' against Iran",
+  "summary": "US stock futures are rising following a losing week for traders (CNBC). Friday's close had SPY up about 0.3% and QQQ 1.3%, with Micron +6.6%, Arm +3.2%, AMD +3.1% and Nvidia +1.6%, while Dell fell 8.8%. Trump says the US could go on the 'offensive' against Iran, and an analyst says Nvidia should cut its guidance as peers slash earnings estimates (CNBC). A global Microsoft outage and a Meta outage disrupted services, and BP agreed a $3.6bn deal to exit the North Sea (BBC Business). The backdrop still reads Cautious, and the dip picks are unchanged: TSMC, Adobe, AMD, Nvidia and Dell lead, with Chevron and Exxon in the list. Sell-offs can resume, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Nasdaq jumps 1% as tech rallies but still notches a losing week (CNBC).",
-    "More inflation data and AI earnings next week as hopes of a year-end rally dim (CNBC); Goolsbee worries inflation is 'getting worse' while Waller presses the case for more hikes.",
-    "A US naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue (CNBC).",
-    "Principal's 401(k) outage is still disrupting customers, with American Express and McCormick warning of ongoing disruption (CNBC); Ryanair reported a data breach affecting half a million passengers (BBC Business).",
-    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: Bitcoin is down about 0.3% and every coin is still falling on the trend measure."
+    "Stock futures rise after a losing week (CNBC).",
+    "Trump says the US could go on the 'offensive' against Iran; the UK says it is 'almost certain' Russia was behind an energy cyberattack (CNBC).",
+    "An analyst says Nvidia should cut its guidance as peers slash earnings estimates (CNBC); a global Microsoft outage grounded hundreds of flights at India's largest airline.",
+    "BP agrees a $3.6bn deal to exit the North Sea after 60 years (BBC Business); Trump says an India-US trade deal is 'very close'.",
+    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: Bitcoin is down about 1.4% and every coin is still falling on the trend measure."
   ]
 }
