@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-14T13:53:01Z",
+  "updated": "2026-12-14T21:52:54Z",
   "author": "Claude",
-  "based_on_data": "2026-12-14T13:46:01Z",
-  "headline": "Stock futures rise after a losing week; Anthropic, Costco and Principal Financial among Monday's big movers",
-  "summary": "US stock futures rose following a losing week for traders, with Anthropic, Costco and Principal Financial among Monday's biggest movers (CNBC). The US market had not opened when this data was taken, so the daily moves shown are still Friday's: SPY +0.3%, QQQ +1.3%, Micron +6.6%, Arm +3.2% and AMD +3.1%, while Dell fell 8.8%. CNBC reports several major banks have initiated coverage of Anthropic, and that there is no DOJ case against Lisa Cook, which could put pressure on the Fed's Warsh. A Meta outage that disrupted Instagram, Facebook and WhatsApp has been resolved. The backdrop still reads Cautious, and the dip picks are led by TSMC, Adobe, AMD, Nvidia and Dell, with Glencore back in the list. Sell-offs can resume, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-14T21:52:29Z",
+  "headline": "Stocks slip as the Nasdaq-100 nears a 'death cross'; Oracle pops on a cloud-revenue beat",
+  "summary": "US stocks slipped on Monday: SPY fell about 1.1% and QQQ 1.4%, with Intel -5.1%, Netflix -4%, Arm -3.2%, Nvidia -3.1% and AMD -2.8%. CNBC notes the Nasdaq-100 is nearing a 'death cross' technical pattern. Oracle's stock popped on an earnings beat and an 80% jump in cloud revenue, while Stellantis fell as it cut North American production to reduce inventories and costs. A judge dismissed the criminal leak case against James Comey. Bitcoin fell about 2.4%. The backdrop still reads Cautious. The dip picks are led by TSMC and Adobe, with Exxon and Chevron up the list as energy names sit well below their highs. Sell-offs can resume, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures rise after a losing week; Monday's biggest analyst calls cover Anthropic, SpaceX, Nvidia, Meta, Amazon, Apple and Abbott (CNBC).",
-    "Several major banks initiated coverage of Anthropic, saying it is a buy (CNBC).",
-    "Last-minute revelation in the Lisa Cook hearing: there is no DOJ case against her; CNBC says Warsh may not be able to avoid the case much longer.",
-    "Meta resolved an outage that took down Instagram, Facebook and WhatsApp; AJ Bell is the latest firm hit by a suspected cyber attack (BBC Business).",
-    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: every coin is still falling on the trend measure."
+    "Nasdaq-100 nears a 'death cross' technical pattern (CNBC); SPY -1.1%, QQQ -1.4%.",
+    "Oracle stock pops on an earnings beat and an 80% jump in cloud revenue (CNBC).",
+    "Stellantis falls as it cuts North American production to reduce inventories and costs (CNBC).",
+    "Judge dismisses the criminal leak case against James Comey; Principal says customers can view accounts after the outage but full functionality is not yet restored (CNBC).",
+    "Falling knives: Intuit and SoFi. Nike is on the wait-for-results list. Crypto: Bitcoin fell about 2.4% and every coin is still falling on the trend measure."
   ]
 }
