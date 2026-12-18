@@ -103,7 +103,7 @@
   .car-line small { font-family: var(--body); font-size: 12px; opacity: 0.75; text-transform: none; letter-spacing: 0; }
 
   /* Garage */
-  #garage { justify-content: flex-end; align-items: stretch; }
+  #garage, #designer { justify-content: flex-end; align-items: stretch; }
   .garage-panel { width: min(460px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 18px; overflow-y: auto; max-height: 100%; box-sizing: border-box; }
   .garage-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .garage-head h2 { font-family: var(--display); font-size: 28px; margin: 2px 0 0; line-height: 1.05; text-wrap: balance; }
@@ -131,9 +131,47 @@
   .mini i b { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
   .swatches button.factory { background: conic-gradient(#ff5a36, #ffd23f, #3ee38a, #3fa7ff, #b06bff, #ff5a36); }
   @media (max-width: 760px) {
-    #garage { align-items: flex-end; }
+    #garage, #designer { align-items: flex-end; }
     .garage-panel { max-height: 58vh; }
   }
+  /* Your own car, the Car Designer and the ad that opens it */
+  .own-act { display: flex; flex-wrap: wrap; gap: 8px; }
+  .own-act:empty { display: none; }
+  .own-act .btn { padding: 8px 12px; font-size: 13px; }
+  .car-card.design-new { border-style: dashed; border-color: rgba(255,210,63,0.6); }
+  .car-card.design-new .nm { color: var(--signal); }
+  .designer-panel { gap: 12px; }
+  .d-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  .d-tabs:empty { display: none; }
+  .d-tabs button { flex: 1; padding: 8px 4px 9px; border: 0; background: none; font-family: var(--display); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .d-tabs button.sel { color: var(--text); border-bottom-color: var(--signal); }
+  .d-body { display: flex; flex-direction: column; gap: 14px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opts button { padding: 7px 11px; border: 1px solid var(--line); border-radius: 4px; background: rgba(255,255,255,0.03); font-size: 13px; }
+  .opts button.sel { border-color: var(--signal); background: rgba(255,210,63,0.14); }
+  .slider { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .slider input { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
+  .swatches .none { background: repeating-linear-gradient(45deg, #2a2f3a 0 4px, #4a5160 4px 8px); }
+  .swatches input[type="color"] { width: 30px; height: 30px; border-radius: 50%; padding: 0; border: 2px solid transparent; background: conic-gradient(#ff5a36, #ffd23f, #3ee38a, #3fa7ff, #b06bff, #ff5a36); -webkit-appearance: none; appearance: none; cursor: pointer; overflow: hidden; }
+  .swatches input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .swatches input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; opacity: 0; }
+  .swatches input[type="color"].sel { border-color: var(--text); }
+  .swatches input[type="color"].sel::-webkit-color-swatch { opacity: 1; }
+  .d-sum { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 13px; margin: 0; }
+  .d-sum dt { color: var(--muted); }
+  .d-sum dd { margin: 0; }
+  #adbreak { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; background: linear-gradient(transparent 55%, rgba(5,8,16,0.6));
+    padding: max(14px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+  .ad-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .ad-tag { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; background: var(--signal); color: #1a1400; padding: 3px 7px; border-radius: 3px; }
+  #ad-left { font-family: var(--mono); font-size: 13px; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+  #ad-close { padding: 7px 12px; font-size: 13px; background: rgba(0,0,0,0.5); }
+  .ad-card { align-self: flex-end; width: min(420px, 100%); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
+  .ad-card h2 { font-family: var(--display); font-size: 30px; margin: 0; line-height: 1.05; }
+  .ad-card p { margin: 0; color: var(--muted); }
+  .ad-card #ad-where { color: var(--signal); }
+  .ad-bar { height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .ad-bar b { display: block; height: 100%; width: 0; background: var(--signal); transition: width 0.2s linear; }
 
   /* HUD */
   #hud { position: fixed; inset: 0; pointer-events: none; font-family: var(--display); }
@@ -415,10 +453,29 @@
     </div>
     <div class="stats" id="g-stats"></div>
     <button class="btn primary" id="g-buy" hidden>Buy</button>
-    <div class="field"><label>Paint</label><div class="swatches" id="g-paint"></div></div>
+    <div class="field" id="g-paint-field"><label>Paint</label><div class="swatches" id="g-paint"></div></div>
+    <div class="field"><label>Your own car <span class="pro-note">· design it, drive it, win Car of the Month</span></label><div class="car-grid" id="g-own"></div><div class="own-act" id="g-own-act"></div></div>
     <div class="field"><label>Pro cars <span class="pro-note">· their own leaderboard</span></label><div class="car-grid" id="g-pro"></div><button class="link" id="g-restore" hidden>Restore purchases</button></div>
     <div class="field"><label>Cars</label><div class="car-grid" id="g-cars"></div></div>
   </div>
+</div>
+
+<div id="designer" class="screen" hidden>
+  <div class="garage-panel glass designer-panel">
+    <div class="garage-head">
+      <div><div class="eyebrow" id="d-eyebrow">Car Designer</div><h2 id="d-title">My car</h2><div class="cls" id="d-sub"></div></div>
+      <button class="btn primary" id="d-save">Save</button>
+    </div>
+    <div class="d-tabs" id="d-tabs" role="tablist"></div>
+    <div class="d-body" id="d-body"></div>
+    <div class="own-act" id="d-foot"></div>
+  </div>
+</div>
+
+<!-- The game's own one-minute ad (where there's no ad network): the Pro cars in the showroom. -->
+<div id="adbreak" hidden>
+  <div class="ad-top"><span class="ad-tag">Ad</span><span id="ad-left"></span><button class="btn" id="ad-close">Close</button></div>
+  <div class="ad-card glass"><div class="eyebrow">Advertisement · Pro car</div><h2 id="ad-name"></h2><p id="ad-line"></p><p id="ad-where"></p><div class="ad-bar"><b id="ad-prog"></b></div></div>
 </div>
 
 <div id="pause" class="screen" hidden>
@@ -1278,7 +1335,10 @@ const MEDAL_NAMES = { author: 'Author', gold: 'Gold', silver: 'Silver', bronze: 
 // ============================================================================
 const CAR_COLORS = ['factory', '#ff5a36', '#d4121c', '#ffd23f', '#3ee38a', '#2a6b3f', '#3fa7ff', '#1c63d8', '#b06bff', '#ff7ad9', '#c9ced6', '#f2f4f8', '#20242c'];
 const settings = Object.assign({ car: 'street', paint: 'factory', theme: 'day', cam: 0, ghost: true, sound: true, carSound: true, music: true, musicVol: 0.8, shadows: true, touch: 'auto' }, store.get('mt.settings', {}));
-function paintFor(spec) { return settings.paint && settings.paint !== 'factory' ? settings.paint : spec.color; }
+// A designed car keeps its own paint (it has its colours in the design).
+function paintFor(spec) { return !spec.design && settings.paint && settings.paint !== 'factory' ? settings.paint : spec.color; }
+// Your own car (from the Car Designer) and the Car of the Month (see "Your own car" below).
+const design = { mine: null, cotm: null };
 function saveSettings() { store.set('mt.settings', settings); }
 
 const THEMES = {
@@ -2609,6 +2669,132 @@ const MODELS = {
   },
 };
 
+// ============================================================================
+// Designed cars (from the Car Designer). A design is a handful of numbers and
+// choices; the car is put together from the same kit as the factory cars.
+// ============================================================================
+// Each body: its top outline from the nose (u = 1) to the tail (u = -1) along the
+// half-length, at the standard ride height; the cabin's windscreen foot, roof
+// front, roof back and rear foot (u); the roof's height over the body; and how
+// much the cabin narrows toward the roof.
+const DESIGN_BODIES = {
+  coupe: { name: 'Coupé', top: [[1, 0.4], [1.01, 0.62], [0.97, 0.78], [0.86, 0.9], [0.62, 0.98], [0.3, 1.02], [-0.55, 1.05], [-0.88, 1.03], [-0.98, 0.96], [-1.01, 0.66], [-1, 0.4]], cab: [0.36, 0.02, -0.28, -0.78], roof: 0.5, lean: 0.2 },
+  super: { name: 'Supercar', top: [[1, 0.36], [1.01, 0.5], [0.92, 0.62], [0.6, 0.75], [0.3, 0.81], [-0.3, 0.9], [-0.85, 0.94], [-0.99, 0.9], [-1.01, 0.6], [-1, 0.38]], cab: [0.42, 0.06, -0.18, -0.8], roof: 0.42, lean: 0.24 },
+  muscle: { name: 'Muscle', top: [[1, 0.42], [1.02, 0.86], [0.97, 0.97], [0.85, 1.02], [0.3, 1.06], [-0.6, 1.08], [-0.96, 1.08], [-1.01, 0.98], [-1, 0.42]], cab: [0.2, -0.1, -0.42, -0.62], roof: 0.46, lean: 0.14 },
+  hatch: { name: 'Hatchback', top: [[1, 0.42], [1.02, 0.7], [0.96, 0.84], [0.8, 0.94], [0.5, 1.0], [-0.6, 1.04], [-0.97, 1.02], [-1.01, 0.9], [-1, 0.42]], cab: [0.4, 0.06, -0.84, -0.98], roof: 0.56, lean: 0.12 },
+  pickup: { name: 'Pickup', top: [[1, 0.5], [1.02, 1.0], [0.97, 1.1], [0.85, 1.16], [0.4, 1.2], [-0.98, 1.2], [-1.01, 1.1], [-1, 0.5]], cab: [0.34, 0.16, -0.2, -0.24], roof: 0.62, lean: 0.1, bed: true },
+  roadster: { name: 'Roadster', top: [[1, 0.4], [1.01, 0.62], [0.96, 0.76], [0.8, 0.86], [0.4, 0.92], [-0.5, 0.94], [-0.9, 0.92], [-0.99, 0.86], [-1.01, 0.62], [-1, 0.4]], cab: [0.22, 0.12, -0.3, -0.36], roof: 0.36, lean: 0, open: true },
+};
+// A design's sizes: half-length L, width, wheel radius, sill height, the body's
+// top outline and its height along the car, the cabin (z), the roof and the wing.
+function designShape(d) {
+  const B = DESIGN_BODIES[d.body] || DESIGN_BODIES.coupe, big = B.bed ? 0.08 : 0;
+  const L = 2.0 + 0.55 * d.len, Wd = 2.18 + 0.46 * d.wid, r = 0.4 + 0.14 * d.wheel + big, sill = 0.24 + 0.16 * d.ride + big * 1.5;
+  const lift = sill - 0.3 + (r - 0.46) * 0.5;
+  const top = B.top.map(([u, y]) => [u * L, y + lift - (u > 0.55 ? d.nose * 0.16 * smooth(Math.min(1, (u - 0.55) / 0.45)) : 0)]);
+  const yAt = z => { for (let i = 0; i < top.length - 1; i++) { const [z0, y0] = top[i], [z1, y1] = top[i + 1]; if (z0 !== z1 && (z - z0) * (z - z1) <= 0) return y0 + (y1 - y0) * (z - z0) / (z1 - z0); } return top[top.length - 1][1]; };
+  const cab = B.cab.map(u => clamp(u * L + (d.cab - 0.5) * 0.5, -L * 0.97, L * 0.9));
+  const roofH = B.roof * (0.78 + 0.44 * d.roof), roofY = Math.max(yAt(cab[1]), yAt(cab[2])) + roofH;
+  const zt = -L * 0.88, yt = yAt(zt), wingY = yt + ({ gt: 0.39, swan: 0.65 }[d.wing] || 0.12);
+  return { B, L, Wd, r, sill, lift, top, yAt, cab, roofH, roofY, zt, yt, zw: L * 0.62, height: Math.max(roofY, wingY, 1.1) };
+}
+// A soft round glow (for underglow), made once.
+let glowTex = null;
+function glowTexture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); glowTex = new THREE.CanvasTexture(c); return glowTex;
+}
+const hexLum = h => { const n = parseInt(String(h).slice(1), 16) || 0; return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+MODELS.custom = function ({ K, M, wheel, add, spec, ghost }) {
+  const d = spec.design, S = designShape(d), { B, L, Wd, r, sill, top, yAt, zw } = S, p = d.nose;
+  const std = (c, o) => ghost ? M.paint : new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42, metalness: 0.15, flatShading: true }, o));
+  const roofM = d.roofc ? std(d.roofc) : M.paint;
+  M.rim = std(d.rimc, { roughness: 0.32, metalness: 0.5 });
+  const wh = [[-zw, r], [zw, r]], body = [...K.under(-L * 0.98, L * 0.95, sill, wh), ...top];
+  const deckTop = Math.max(...top.map(q => q[1]));
+  const pinch = K.plan({ nose: [L * 0.6, L * 1.02, 0.12 + 0.1 * p], tail: [-L * 0.62, -L * 1.02, 0.1], top: [deckTop - 0.3, deckTop, 0.06], waist: [[zw, -zw], 0.04, 0.6] }), half = (y, z) => Wd / 2 * pinch(y, z);
+  K.put(M.paint, K.slab(body, Wd, { bev: 0.06, thick: 0.12, pinch })); K.wells(wh, sill, Wd / 2 - 0.01, 0.06, M.dark);
+  const [za, zb, zc, zd] = S.cab, cabW = Wd * 0.72, belt = Math.max(yAt(za), yAt((za + zd) / 2), yAt(zd));
+  let cabLine = null;
+  if (B.open) {
+    // A roadster: a low windscreen, the cockpit and two hoops behind the seats.
+    const ya = yAt(za) - 0.02, hw = Wd * 0.4, wsTop = ya + S.roofH;
+    K.screen([za, ya], [za - 0.24, wsTop], 0, 1, 0.12, () => hw, M.glass);
+    K.put(M.chrome, K.box(hw * 2 - 0.2, 0.04, 0.05), 0, wsTop + 0.05, za - 0.2);
+    const zm = (zb + zd) / 2, len = zb - zd + 0.5;
+    K.put(M.dark, K.box(cabW * 0.92, 0.05, len), 0, yAt(zm) + 0.01, zm);
+    for (const s of [-1, 1]) {
+      K.put(M.dark, K.box(0.46, 0.08, 0.5), s * 0.4, yAt(zm) + 0.06, zm + 0.05);
+      K.put(M.dark, K.box(0.44, 0.42, 0.1, { tf: 0.05 }), s * 0.4, yAt(zd) + 0.2, zd + 0.12, 0.2);
+      K.put(roofM, K.box(0.4, 0.3, 0.14, { tf: 0.12, nt: 0.25 }), s * 0.4, yAt(zd) + 0.16, zd - 0.12);
+    }
+    K.put(M.dark, K.ball(0.16, 8).scale(1, 1, 0.25), -0.4, ya + 0.24, za - 0.45, 0.5);
+  } else {
+    const ya = yAt(za) - 0.03, yd = yAt(zd) - 0.03, ry = S.roofY;
+    const line = B.bed ? [[za, ya], [zb, ry], [zc, ry], [zd, yd]] : [[za, ya], [zb, ry], [(zb + zc) / 2, ry + 0.03], [zc, ry - 0.01], [zd, yd]];
+    const cab = K.cabin(line, cabW, B.lean, roofM), n = line.length; cabLine = line;
+    K.screen(line[0], line[1], 0.1, 0.94, 0.09, cab, M.glass);
+    K.screen(line[n - 2], line[n - 1], B.bed ? 0.1 : 0.07, B.bed ? 0.6 : 0.88, 0.12, cab, M.glass);
+    // Side windows, split by a pillar on a long cabin.
+    const ry2 = line[n - 2][1], wb = belt + 0.07, wt = ry - 0.08;
+    const fwd = y => za + (zb - za) * (y - ya) / (ry - ya), back = y => zd + (line[n - 2][0] - zd) * (y - yd) / Math.max(0.01, ry2 - yd);
+    const f0 = fwd(wb) - 0.12, f1 = fwd(wt) - 0.07, b0 = back(wb) + 0.12, b1 = back(wt) + 0.07;
+    if (wt - wb > 0.1 && f0 - b0 > 0.3) {
+      if (f0 - b0 > 1.5) { const m = (f0 + b0) / 2; K.pane([[f0, wb], [f1, wt], [m + 0.05, wt], [m + 0.05, wb]], cab, M.glass); K.pane([[m - 0.05, wb], [m - 0.05, wt], [b1, wt], [b0, wb]], cab, M.glass); }
+      else K.pane([[f0, wb], [f1, wt], [b1, wt], [b0, wb]], cab, M.glass);
+    }
+    for (const s of [-1, 1]) K.put(roofM, K.box(0.2, 0.11, 0.14, { tf: 0.03 }), s * (cab(wb) + 0.13), wb + 0.06, f0 + 0.06);
+    if (B.bed) { // the load bed: side rails and a tailgate round a dark floor
+      const z0 = zd - 0.08, z1 = -L * 0.97, zm = (z0 + z1) / 2, yb = yAt(zm);
+      K.put(M.dark, K.box(Wd * 0.78, 0.04, z0 - z1), 0, yb + 0.02, zm);
+      for (const s of [-1, 1]) K.put(M.paint, K.box(0.1, 0.24, z0 - z1), s * (Wd / 2 - 0.16), yb + 0.12, zm);
+      K.put(M.paint, K.box(Wd * 0.8, 0.24, 0.08), 0, yb + 0.12, z1 + 0.04);
+    }
+    if (d.rlights) { // a light bar on the roof
+      K.put(M.dark, K.box(cabW * 0.62, 0.08, 0.12), 0, ry + 0.07, zb - 0.06);
+      for (let i = 0; i < 4; i++) K.put(M.light, K.disc(0.055, 0.04, 10), (i - 1.5) * cabW * 0.15, ry + 0.07, zb + 0.01);
+    }
+  }
+  const zf = y => K.edgeZ(body, y, 1) + 0.06, zr = y => K.edgeZ(body, y, -1) - 0.06;
+  const hy = (top[0][1] + top[2][1]) / 2, ty = (top[top.length - 1][1] + top[top.length - 3][1]) / 2 + 0.02;
+  if (d.lights === 'bar') { K.put(M.light, K.box(Wd * 0.68, 0.055, 0.08), 0, hy + 0.04, zf(hy + 0.04) - 0.03); K.put(M.tail, K.box(Wd * 0.78, 0.07, 0.06), 0, ty, zr(ty) + 0.02); }
+  for (const s of [-1, 1]) {
+    if (d.lights === 'round') { K.put(M.light, K.disc(0.11, 0.08, 14), s * Wd * 0.3, hy, zf(hy) - 0.03); for (const k of [0.22, 0.36]) K.put(M.tail, K.disc(0.075, 0.06, 12), s * Wd * k, ty, zr(ty) + 0.02); }
+    else if (d.lights !== 'bar') { K.put(M.light, K.box(0.46, 0.09, 0.1, { tf: 0.03 }), s * Wd * 0.27, hy, zf(hy) - 0.04); K.put(M.tail, K.box(0.5, 0.1, 0.06), s * Wd * 0.27, ty, zr(ty) + 0.02); }
+    K.put(M.dark, K.box(0.06, 0.08, zw * 2 - 2 * (r + 0.16)), s * (half(sill + 0.06, 0) + 0.005), sill + 0.05, 0);
+    if (d.skirts) K.put(M.accent, K.box(0.07, 0.1, zw * 2 - 2 * (r + 0.14)), s * (half(sill + 0.06, 0) + 0.03), sill + 0.06, 0);
+    if (d.pipes) K.put(M.chrome, K.disc(0.085, 0.36, 12), s * Wd * 0.22, sill + 0.12, zr(sill + 0.14) + 0.08);
+  }
+  K.put(M.dark, K.box(Wd * 0.42, 0.13, 0.05), 0, sill + 0.17, zf(sill + 0.17) - 0.01);
+  K.put(M.dark, K.box(Wd * 0.62, 0.12, 0.12), 0, sill + 0.07, zr(sill + 0.1) + 0.03);
+  // The wing.
+  const zt = S.zt, yt = S.yt;
+  if (d.wing === 'lip') K.put(M.accent, K.box(Wd * 0.78, 0.05, 0.26, { tf: 0.03 }), 0, yt + 0.04, zt - 0.06, -0.12);
+  else if (d.wing === 'duck') K.put(M.paint, K.box(Wd * 0.8, 0.14, 0.42, { tf: 0.12 }), 0, yt + 0.06, zt - 0.02);
+  else if (d.wing === 'gt' || d.wing === 'swan') {
+    const hi = d.wing === 'swan' ? 0.62 : 0.36, zz = zt - (d.wing === 'swan' ? 0.2 : 0.08);
+    for (const s of [-1, 1]) { K.put(M.dark, K.box(0.07, hi, 0.2), s * Wd * 0.25, yt + hi / 2, zz + 0.05); K.put(M.dark, K.box(0.05, 0.28, 0.52), s * Wd * 0.46, yt + hi, zz); }
+    K.put(M.accent, K.box(Wd * 0.92, 0.06, 0.46, { tf: 0.03 }), 0, yt + hi, zz);
+  }
+  if (d.scoop) { const z = L * 0.42, y = yAt(z); K.put(M.paint, K.box(0.56, 0.15, 0.7, { tf: 0.11 }), 0, y + 0.05, z); K.put(M.dark, K.box(0.42, 0.06, 0.04), 0, y + 0.06, z + 0.33); }
+  // Stripes over the body and the roof, and a racing number on the doors.
+  const st = { center: [[-0.17, 0.17]], twin: [[-0.32, -0.15], [0.15, 0.32]] }[d.stripe];
+  if (st) for (const [x0, x1] of st) {
+    K.stripe(top, -L * 0.97, L * 0.98, x0, x1, 0.012, M.accent);
+    if (cabLine) K.stripe(cabLine, cabLine[cabLine.length - 1][0] + 0.05, cabLine[0][0] - 0.05, x0 * 0.85, x1 * 0.85, 0.012, M.accent);
+  }
+  if (d.stripe === 'side') K.pane([[zw - r - 0.2, sill + 0.2], [zw - r - 0.2, sill + 0.31], [-zw + r + 0.2, sill + 0.31], [-zw + r + 0.2, sill + 0.2]], half, M.accent);
+  if (d.num) K.number(d.num, (sill + 0.2 + belt) / 2, 0, half, hexLum(d.paint) > 0.62 ? M.dark : M.white, 1.25);
+  if (d.glow && !ghost) {
+    const m = new THREE.MeshBasicMaterial({ color: d.glow, map: glowTexture(), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    const gl = add(new THREE.PlaneGeometry(Wd * 1.35, L * 1.9).rotateX(-Math.PI / 2), m, 0, 0.04, 0); gl.castShadow = false; gl.renderOrder = 3;
+  }
+  const rim = { t: d.rim, m: 'rim', tread: d.rim === 'beadlock' }, wx = Wd / 2 - 0.16;
+  for (const x of [-wx, wx]) { wheel(x, zw, r, 0.42, true, rim); wheel(x, -zw, r, 0.46, false, rim); }
+};
+
 function carMaterials(color, accent, ghost, opacity = 0.38) {
   if (ghost) { const m = new THREE.MeshStandardMaterial({ color, transparent: true, opacity, depthWrite: false, flatShading: true }); return { paint: m, accent: m, dark: m, glass: m, light: m, tail: m, chrome: m, white: m, tire: m, accentGlow: m, hub: m }; }
   const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, flatShading: true }, o));
@@ -2651,7 +2837,7 @@ function buildCarModel(spec, opts = {}) {
     }
     wheels.push({ pivot, w: tyre, front, r, x, z });
   };
-  MODELS[spec.model]({ add, B: shapedBox, M, wheel, g, K: carKit(put) });
+  MODELS[spec.model]({ add, B: shapedBox, M, wheel, g, K: carKit(put), spec, ghost });
   for (const [mat, geos] of parts) add(mergeGeos(geos), mat, 0, 0, 0);
   if (ghost) { // a see-through car shows only its outside: its depth goes down first, then its colour where nothing of it is nearer
     const depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
@@ -3899,7 +4085,7 @@ function goldCount() {
 }
 function carEarned(id) { return creator.owner || owned.has(id) || goldCount() >= (CAR_GOLDS[id] || 0); }
 // A car you can drive: earned, and a Pro car only once it's yours.
-function carUsable(id) { return carAllowed(id) && carEarned(id); }
+function carUsable(id) { if (id === 'custom') return !!design.mine; if (id === 'cotm') return !!design.cotm; return carAllowed(id) && carEarned(id); }
 // Count the medals again (after a run) and keep any car just earned; returns the new ones.
 function claimCars() {
   goldCache = null; const fresh = [];
@@ -4320,6 +4506,7 @@ function setState(s) {
   $('finish').hidden = s !== 'finished';
   $('editor').hidden = s !== 'editor';
   $('garage').hidden = s !== 'garage';
+  $('designer').hidden = s !== 'designer';
   $('touch').hidden = !(touchUI() && s === 'race');
   document.body.classList.toggle('touchui', touchUI());
   if (s !== 'race') releaseTouch();
@@ -4369,8 +4556,8 @@ async function initCommunity() {
     community.docs = snap.docs.filter(d => d.exists).map(d => { const b = d.data(); return { author: d.id, tracks: Array.isArray(b.tracks) ? b.tracks.slice(0, MAX_PUBLISHED) : [] }; });
     refreshCommunity();
   }, () => { community.db = null; refreshCommunity(); });
-  watchTimes(db); watchPlayers(db);
-  refreshCommunity();
+  watchTimes(db); watchPlayers(db); watchCotm(db);
+  refreshCommunity(); if (game.state === 'garage') renderGarage();
 }
 function refreshCommunity() { if (game.state === 'menu') renderTrackList(); }
 // Everyone's published tracks, newest first. Shared data is untrusted: bad or
@@ -4757,7 +4944,7 @@ function syncRivals() {
   if (want.length === game.rivals.length && want.every((g, i) => game.rivals[i].g === g)) return;
   for (const r of game.rivals) { scene.remove(r.mesh, r.tag); disposeTree(r.mesh); r.tag.material.map.dispose(); r.tag.material.dispose(); }
   game.rivals = want.map(g => {
-    const spec = carById(g.car), mesh = buildCarModel(spec, { ghost: true, color: spec.color }), tag = nameTag(g.name, spec.color);
+    const spec = g.car === 'custom' && g.uid !== community.me ? genericDesignSpec() : carById(g.car), mesh = buildCarModel(spec, { ghost: true, color: spec.color }), tag = nameTag(g.name, spec.color);
     mesh.visible = tag.visible = false; scene.add(mesh, tag);
     return { g, mesh, tag, color: spec.color };
   });
@@ -4971,7 +5158,10 @@ function nameAllowed(n) { return !reservedName(n) || creator.owner; }
 // Another player's name as everyone sees it: a creator's name only when it's theirs.
 function fairNick(n, id, sig) { return n && (isRude(n) || (reservedName(n) && !creatorOk(id, sig, creatorFound))) ? '' : n; }
 // The car someone in the room is driving, as everyone sees it.
-function mpCar(p) { return CAR_BY_ID[p.presence.c] ? p.presence.c : 'street'; }
+function mpCar(p) { return Object.prototype.hasOwnProperty.call(CAR_BY_ID, p.presence.c) ? p.presence.c : 'street'; }
+// Another player's own designed car comes with its design (checked like any shared data).
+function mpDesignKey(p) { const d = p.presence.d; return mpCar(p) === 'custom' && d && typeof d === 'object' ? JSON.stringify(d).slice(0, 3000) : ''; }
+function mpSpec(p) { const id = mpCar(p); return id === 'custom' ? designSpec(normDesign(p.presence.d), 'custom') : carById(id); }
 // The creator driving into a room where others already are: five seconds of the
 // theme for everyone. Players there from the start of this page's time in the
 // room don't count as arriving.
@@ -5173,7 +5363,7 @@ function mpSend(force) {
   const now = performance.now();
   if (!force && now - mp.sentAt < MP_SEND_MS) { if (!mp.trail) mp.trail = setTimeout(() => { mp.trail = 0; mpSend(false); }, MP_SEND_MS); return; }
   const c = game.car, racing = (mp.status === 'race' || mp.status === 'city') && (game.state === 'race' || game.state === 'paused');
-  const pr = { v: 1, nm: settings.nick || null, cr: creator.sig, c: c.spec.id, k: paintFor(c.spec), hs: mp.hs || null, st: mp.status, n: mp.race ? mp.race.n : 0, s: null,
+  const pr = { v: 1, nm: settings.nick || null, cr: creator.sig, c: c.spec.id, d: c.spec.id === 'custom' ? c.spec.design : null, k: paintFor(c.spec), hs: mp.hs || null, st: mp.status, n: mp.race ? mp.race.n : 0, s: null,
     cp: mp.race ? game.cpHit.size : 0, p: Math.round(mp.prog * 1000) / 1000, f: mp.fin, sel: mp.hs ? mp.sel : null, go: mp.hs ? mp.go : null, ai: mp.hs ? mp.ai : null,
     m: mp.myMsgs.filter(m => Date.now() - m[2] < CHAT_KEEP), ev: rally.res && rally.res[0] === rallyNow().id ? rally.res : null };
   if (racing) { const q = c.q, m = new V3(0, -c.spec.comY, 0).applyQuaternion(q).add(c.pos); pr.s = [m.x, m.y, m.z, q.x, q.y, q.z, q.w].map((v, i) => Math.round(v * (i < 3 ? 100 : 1000)) / (i < 3 ? 100 : 1000)); }
@@ -5235,7 +5425,7 @@ function mpSyncCars() {
   else if (mp.race) for (const p of mp.peers) if (!p.sameTab && p.presence.n === mp.race.n && p.presence.st === 'race') want.set(p.peer, p);
   for (const [peer, car] of mp.cars) {
     const p = want.get(peer);
-    if (!p || car.spec !== mpCar(p) || car.paint !== mpPaint(p) || car.name !== mpName(p) || car.cr !== isCreator(p)) {
+    if (!p || car.spec !== mpCar(p) || car.dk !== mpDesignKey(p) || car.paint !== mpPaint(p) || car.name !== mpName(p) || car.cr !== isCreator(p)) {
       scene.remove(car.mesh, car.tag); disposeTree(car.mesh); car.tag.material.map.dispose(); car.tag.material.dispose(); mp.cars.delete(peer);
       if (car.beam) { scene.remove(car.beam); disposeTree(car.beam); }
     }
@@ -5244,7 +5434,7 @@ function mpSyncCars() {
     let car = mp.cars.get(peer);
     if (!car) {
       const paint = mpPaint(p), name = mpName(p), cr = isCreator(p);
-      car = { spec: mpCar(p), paint, name, cr, mesh: buildCarModel(carById(mpCar(p)), { ghost: true, color: paint, opacity: 0.6 }), tag: nameTag(name, paint, cr ? CREATOR.title : null), beam: cr ? creatorBeam() : null, samples: [], pres: null };
+      car = { spec: mpCar(p), dk: mpDesignKey(p), paint, name, cr, mesh: buildCarModel(mpSpec(p), { ghost: true, color: paint, opacity: 0.6 }), tag: nameTag(name, paint, cr ? CREATOR.title : null), beam: cr ? creatorBeam() : null, samples: [], pres: null };
       car.mesh.visible = car.tag.visible = false; scene.add(car.mesh, car.tag); mp.cars.set(peer, car);
       if (car.beam) { car.beam.visible = false; scene.add(car.beam); }
     }
@@ -5798,7 +5988,7 @@ function renderDailyCard() {
   fillNames(g);
 }
 function renderMenu() {
-  $('menu-car').textContent = carById(settings.car).name;
+  $('menu-car').textContent = carById(settings.car).title || carById(settings.car).name;
   $('grid-special').innerHTML = dailyCard() + cupCard() +
     `<div class="track-card special">
       <div class="meta"><span class="diff custom">Random</span><span>endless</span></div>
@@ -5893,7 +6083,7 @@ function previewCar(id) { game.preview = id; game.car.setSpec(carById(id), carBy
 function endPreview() { game.preview = null; if (game.car) game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); }
 function renderGarage() {
   const c = carById(game.preview || settings.car); const st = carStats(c);
-  $('g-name').textContent = (c.pro ? '★ ' : '') + c.name; $('g-cls').textContent = c.cls + (c.pro ? ' · Pro leaderboard' : '') + (c.theme ? ' · plays its theme music on repeat (M mutes)' + (c.themeCredit ? ' · music: ' + c.themeCredit : '') : '');
+  $('g-name').textContent = (c.pro ? '★ ' : '') + (c.title || c.name); $('g-paint-field').hidden = !!c.design; $('g-cls').textContent = c.cls + (c.pro ? ' · Pro leaderboard' : '') + (c.theme ? ' · plays its theme music on repeat (M mutes)' + (c.themeCredit ? ' · music: ' + c.themeCredit : '') : '');
   const P = shopPlugin(), price = shop.prices[c.id];
   $('g-buy').hidden = !game.preview; $('g-buy').textContent = P ? (price ? 'Buy the ' + c.name + ' · ' + price : 'Buy the ' + c.name) : 'Get it in the iPhone and iPad app';
   $('g-restore').hidden = !P;
@@ -5913,6 +6103,7 @@ function renderGarage() {
     <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; };
   $('g-pro').innerHTML = CARS.filter(car => car.pro).map(card).join('');
   $('g-cars').innerHTML = CARS.filter(car => !car.pro).map(card).join('');
+  renderOwnCars(c);
 }
 function openGarage() {
   if (!world.track) loadDemo();
@@ -5928,6 +6119,7 @@ function garagePick(e) {
   game.preview = null; selectCar(id); showroomCar(); renderGarage(); blip(560, 0.06);
 }
 $('g-cars').addEventListener('click', garagePick); $('g-pro').addEventListener('click', garagePick);
+$('g-own').addEventListener('click', e => { if (e.target.closest('[data-design]')) askDesigner(); else garagePick(e); });
 $('g-buy').onclick = () => { if (game.preview) askBuyCar(game.preview); };
 $('g-restore').onclick = async () => {
   const P = shopPlugin(); if (!P || shop.busy) return;
@@ -5940,6 +6132,313 @@ $('g-paint').addEventListener('click', e => { const b = e.target.closest('[data-
   if (b.dataset.days) { toast(`Finish the daily track ${b.dataset.days} days in a row to unlock this paint`); return; }
   settings.paint = b.dataset.paint; saveSettings(); game.car.setColor(paintFor(game.car.spec)); renderGarage(); });
 $('g-done').onclick = () => { setState('menu'); loadDemo(); };
+
+// ============================================================================
+// Your own car: the Car Designer, the ad that opens it, and Car of the Month.
+// A design is kept on this device (mt.design) and drives with the handling of
+// one of the five free cars, so its times go on the ordinary leaderboard. Each
+// month a player can send one design in for Car of the Month (Firestore:
+// cotm/<month>/entries/<their id>, which only the owner can read). The owner
+// looks through them in the designer and picks one (cotm/winner): it shows in
+// everyone's garage, for anyone to drive, with its designer's name on it.
+// ============================================================================
+const DESIGN_STARTERS = ['street', 'kart', 'roadster', 'rally', 'muscle'];
+const DESIGN_DEFAULT = Object.freeze({ v: 1, name: 'My car', body: 'coupe', len: 0.5, wid: 0.5, roof: 0.5, ride: 0.35, nose: 0.4, cab: 0.5, wheel: 0.4, rim: 'spoke5', wing: 'lip', lights: 'slim', scoop: false, pipes: false, rlights: false, skirts: false, stripe: 'center', num: '', paint: '#3fa7ff', accent: '#f4f4f4', roofc: '', rimc: '#c9ced6', glow: '', base: 'street' });
+const DESIGN_SLIDERS = [['len', 'Length'], ['wid', 'Width'], ['roof', 'Roof height'], ['ride', 'Ride height'], ['nose', 'Pointed nose'], ['cab', 'Cabin forward'], ['wheel', 'Wheel size']];
+const DESIGN_CHOICES = {
+  rim: [['spoke5', 'Five-spoke'], ['star', 'Star'], ['mesh', 'Mesh'], ['y6', 'Y-spoke'], ['deep', 'Deep dish'], ['aero', 'Aero'], ['steel', 'Steel'], ['beadlock', 'Off-road'], ['whitewall', 'Whitewall']],
+  wing: [['none', 'None'], ['lip', 'Lip'], ['duck', 'Ducktail'], ['gt', 'GT wing'], ['swan', 'Tall wing']],
+  lights: [['slim', 'Slim'], ['round', 'Round'], ['bar', 'Light bar']],
+  stripe: [['none', 'None'], ['center', 'Centre'], ['twin', 'Twin'], ['side', 'Side']],
+};
+const DESIGN_EXTRAS = [['scoop', 'Bonnet scoop'], ['pipes', 'Big exhausts'], ['rlights', 'Roof lights'], ['skirts', 'Side skirts']];
+const DESIGN_COLORS = ['#ff5a36', '#d4121c', '#ff2d55', '#ff7ad9', '#b06bff', '#5b3df5', '#1c63d8', '#3fa7ff', '#24d8ff', '#2fb8a6', '#3ee38a', '#2a6b3f', '#c8e63c', '#ffd23f', '#ff9f1a', '#8a5a2b', '#d9a520', '#f4f4f4', '#c9ced6', '#6b7280', '#20242c', '#0b0c10'];
+const DESIGN_TABS = [['shape', 'Shape'], ['paint', 'Paint'], ['parts', 'Parts'], ['drive', 'Handling']];
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+// A design made safe to use: anything missing or odd (another player's, say) is replaced.
+function normDesign(x) {
+  const d = Object.assign({}, DESIGN_DEFAULT); if (!x || typeof x !== 'object') return d;
+  const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  for (const [k] of DESIGN_SLIDERS) if (typeof x[k] === 'number' && isFinite(x[k])) d[k] = clamp(Math.round(x[k] * 100) / 100, 0, 1);
+  if (typeof x.body === 'string' && own(DESIGN_BODIES, x.body)) d.body = x.body;
+  for (const [k, list] of Object.entries(DESIGN_CHOICES)) if (list.some(o => o[0] === x[k])) d[k] = x[k];
+  for (const [k] of DESIGN_EXTRAS) d[k] = x[k] === true;
+  for (const k of ['paint', 'accent', 'rimc']) d[k] = hex(x[k]) || d[k];
+  for (const k of ['roofc', 'glow']) d[k] = hex(x[k]) || '';
+  d.num = String(x.num == null ? '' : x.num).replace(/\D/g, '').slice(0, 2);
+  d.name = maskRude(cleanText(typeof x.name === 'string' ? x.name : '', 18)) || DESIGN_DEFAULT.name;
+  if (DESIGN_STARTERS.includes(x.base)) d.base = x.base;
+  return d;
+}
+// A design as a car: the handling of its free car, the size and look of its own.
+function designSpec(d, id) {
+  const base = carById(d.base), S = designShape(d);
+  return Object.assign({}, base, {
+    id, model: 'custom', design: d, pro: false, theme: undefined, themeCredit: undefined,
+    name: id === 'cotm' ? 'Car of the Month' : 'Custom car', title: d.name, cls: DESIGN_BODIES[d.body].name + ' · ' + base.name + ' handling',
+    color: d.paint, accent: d.accent, height: Math.round(S.height * 100) / 100, comY: Math.round((0.32 * S.height + 0.26) * 100) / 100,
+  });
+}
+let genericSpec = null; // how another player's own car looks where their design isn't sent (their ghosts)
+function genericDesignSpec() { return genericSpec || (genericSpec = designSpec(normDesign(null), 'custom')); }
+function registerDesigns() {
+  CAR_BY_ID.custom = designSpec(design.mine || normDesign(null), 'custom');
+  CAR_BY_ID.cotm = designSpec(design.cotm ? design.cotm.design : normDesign(null), 'cotm');
+  if (design.cotm) CAR_BY_ID.cotm.cls = 'Car of the Month · designed by ' + design.cotm.nick;
+  game.ghostCar = null; // rebuilt for the next race
+}
+function cleanCotm(x) {
+  if (!x || typeof x !== 'object' || !x.design || typeof x.uid !== 'string') return null;
+  return { month: typeof x.month === 'string' && /^\d{4}-\d\d$/.test(x.month) ? x.month : '', uid: x.uid.slice(0, 128), nick: maskRude(cleanText(String(x.nick || ''), 24)) || 'Player', design: normDesign(x.design), at: +x.at || 0 };
+}
+design.mine = store.get('mt.design', null) ? normDesign(store.get('mt.design', null)) : null;
+design.cotm = cleanCotm(store.get('mt.cotm', null));
+registerDesigns();
+if ((settings.car === 'custom' || settings.car === 'cotm') && !carUsable(settings.car)) { settings.car = 'street'; saveSettings(); }
+const monthKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 7); // in UTC, the same for everyone
+function monthBefore(k) { const [y, m] = k.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); }
+function monthName(k) { const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+
+// The garage's "Your own car": the Car of the Month, your design (or a card to make one) and what you can do with it.
+function renderOwnCars(c) {
+  const card = (id, title, sub) => { const car = carById(id), s2 = carStats(car);
+    return `<button class="car-card${c.id === id ? ' sel' : ''}" data-car="${id}"><span class="nm"><span class="chip" style="background:${car.color}"></span>${escapeHtml(title)}</span><span class="cl">${escapeHtml(sub)} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
+    <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; };
+  const out = [];
+  if (design.cotm) out.push(card('cotm', '🏆 ' + design.cotm.design.name, 'Car of the Month · by ' + design.cotm.nick));
+  if (design.mine) out.push(card('custom', design.mine.name, 'Your design'));
+  else out.push(`<button class="car-card design-new" data-design="new"><span class="nm">＋ Design your own car</span><span class="cl">${designerUnlocked() ? 'The Car Designer is open to you' : 'Watch an ad to open the Car Designer'}</span></button>`);
+  $('g-own').innerHTML = out.join('');
+  const sent = store.get('mt.cotmSent', null), entered = sent && sent.month === monthKey(), online = !!(community.db && community.me);
+  $('g-own-act').innerHTML = (design.mine ? '<button class="btn" data-own="edit">Edit design</button>' + (online ? `<button class="btn" data-own="enter">${entered ? 'Entered for Car of the Month ✓' : 'Enter Car of the Month'}</button>` : '') : '') +
+    (community.owner && community.db ? '<button class="btn" data-own="review">Review entries</button>' : '');
+}
+$('g-own-act').addEventListener('click', e => {
+  const b = e.target.closest('[data-own]'); if (!b) return; const a = b.dataset.own;
+  if (a === 'edit') askDesigner(); else if (a === 'enter') askCotmEnter(); else if (a === 'review') openReview();
+});
+
+// ---- The ad that opens the designer ----------------------------------------
+// In the iPhone and iPad app, with Google's Mobile Ads SDK in it (APP_STORE.md
+// says how), it's a rewarded ad through the app's MTAds plugin. Anywhere else,
+// or when there's no ad to show, it's the game's own one-minute ad: the Pro cars
+// in the showroom, which can't be skipped. One ad opens the designer for half an hour.
+const AD_SECONDS = 60, DESIGN_UNLOCK_MS = 30 * 60000;
+function adsPlugin() { const C = window.Capacitor; return (C && C.Plugins && C.Plugins.MTAds) || null; }
+function designerUnlocked() { return creator.owner || community.owner || Date.now() < (+store.get('mt.designUntil', 0) || 0); }
+async function watchAd() {
+  const P = adsPlugin();
+  if (P) {
+    try { const r = await P.show(); if (r && r.status === 'rewarded') return true; if (r && r.status === 'closed') return false; }
+    catch (e) { /* no ad to show: the game's own one instead */ }
+  }
+  return houseAd();
+}
+function houseAd() {
+  return new Promise(resolve => {
+    const cars = CARS.filter(c => c.pro), per = AD_SECONDS * 1000 / cars.length, inApp = !!shopPlugin();
+    let shown = 0, last = performance.now(), idx = -1, done = false, timer = 0;
+    const finish = ok => {
+      if (done) return; done = true; clearInterval(timer); $('adbreak').hidden = true; game.adbreak = false;
+      game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); showroomCar();
+      $('garage').hidden = game.state !== 'garage'; resolve(ok);
+    };
+    const tick = () => {
+      const now = performance.now(); if (!document.hidden) shown += Math.min(1000, now - last); last = now; // it only counts while it's on screen
+      const i = Math.min(cars.length - 1, Math.floor(shown / per));
+      if (i !== idx) { idx = i; const c = cars[i]; game.car.setSpec(c, c.color); showroomCar(); $('ad-name').textContent = c.name; $('ad-line').textContent = c.cls + ' · ' + Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h'; }
+      const left = Math.max(0, AD_SECONDS - shown / 1000);
+      $('ad-left').textContent = left > 0 ? 'Reward in ' + Math.ceil(left) + ' s' : 'Reward earned';
+      $('ad-prog').style.width = (100 * (1 - left / AD_SECONDS)).toFixed(1) + '%';
+      if (left <= 0) setTimeout(() => finish(true), 500);
+    };
+    $('ad-where').textContent = inApp ? 'One of the 10 Pro cars, in the garage now.' : window.MT_PORTAL ? 'One of the 10 Pro cars.' : 'One of the 10 Pro cars, in the MushtaqTrack app for iPhone and iPad.';
+    $('ad-close').onclick = () => finish(false);
+    $('garage').hidden = true; $('adbreak').hidden = false; game.adbreak = true;
+    tick(); timer = setInterval(tick, 200);
+  });
+}
+function askDesigner() {
+  if (designerUnlocked()) { openDesigner(); return; }
+  const P = adsPlugin(); if (P && P.prepare) P.prepare().catch(() => {}); // so the ad is ready by the time they tap
+  openModal(`<div class="eyebrow">Car Designer</div><h2>Design your own car</h2>
+    <p class="empty-note">Build a car just how you like it: its shape, paint, wheels, wing and handling. Drive it anywhere, and enter it for <b>Car of the Month</b>: each month one player’s car is picked for everyone to drive, with their name on it.</p>
+    <p class="empty-note">${P ? 'Watch an ad' : 'Watch a 1-minute ad'} to open the designer. It then stays open to you for ${DESIGN_UNLOCK_MS / 60000} minutes.</p>
+    <div class="row"><button class="btn primary" id="m-ad">Watch the ad</button><button class="btn" id="m-done">Not now</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-ad').onclick = async () => {
+    closeModal(); const ok = await watchAd();
+    if (!ok) { toast('The ad was closed early, so the designer is still locked'); if (game.state === 'garage') renderGarage(); return; }
+    store.set('mt.designUntil', Date.now() + DESIGN_UNLOCK_MS); openDesigner();
+  };
+}
+
+// ---- The Car Designer -------------------------------------------------------
+// Your car is built in the showroom as you change it; Save keeps it. The owner
+// uses the same screen to look through the Car of the Month entries.
+const designer = { draft: null, tab: 'shape', review: null, timer: 0 };
+function openDesigner() {
+  if (game.preview) endPreview();
+  designer.draft = normDesign(design.mine); designer.review = null; designer.tab = 'shape';
+  if (!design.mine) designer.draft.paint = DESIGN_COLORS[Math.floor(Math.random() * 16)];
+  setState('designer'); designerApply(true); renderDesigner(); $('d-body').parentElement.scrollTop = 0;
+}
+// Builds the car again from the draft: at once, or (while a slider moves) a few times a second.
+function designerApply(now) {
+  const run = () => { designer.timer = 0; const d = designer.draft; if (!d || game.state !== 'designer') return; game.car.setSpec(designSpec(d, 'custom'), d.paint); showroomCar(); };
+  if (now) { clearTimeout(designer.timer); run(); } else if (!designer.timer) designer.timer = setTimeout(run, 70);
+}
+function designerClose() {
+  if (game.state !== 'designer') return;
+  clearTimeout(designer.timer); designer.timer = 0; designer.draft = null; designer.review = null;
+  setState('garage'); game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); showroomCar(); renderGarage();
+}
+function designerSave() {
+  const d = normDesign(designer.draft); design.mine = d; store.set('mt.design', d); registerDesigns();
+  clearTimeout(designer.timer); designer.timer = 0; designer.draft = null;
+  setState('garage'); selectCar('custom'); showroomCar(); renderGarage(); toast(d.name + ' is in your garage'); blip(660, 0.08);
+}
+function randomDesign(d) {
+  const pick = a => a[Math.floor(Math.random() * a.length)], out = Object.assign({}, d);
+  out.body = pick(Object.keys(DESIGN_BODIES)); for (const [k] of DESIGN_SLIDERS) out[k] = Math.round(Math.random() * 100) / 100;
+  for (const [k, list] of Object.entries(DESIGN_CHOICES)) out[k] = pick(list)[0];
+  for (const [k] of DESIGN_EXTRAS) out[k] = Math.random() < 0.3;
+  out.paint = pick(DESIGN_COLORS); out.accent = pick(DESIGN_COLORS.filter(c => c !== out.paint));
+  out.roofc = Math.random() < 0.3 ? pick(DESIGN_COLORS) : ''; out.rimc = pick(['#c9ced6', '#20242c', '#ffd23f', '#f4f4f4', out.accent]);
+  out.glow = Math.random() < 0.25 ? pick(['#24d8ff', '#ff2d55', '#3ee38a', '#b06bff']) : ''; out.num = Math.random() < 0.4 ? String(1 + Math.floor(Math.random() * 99)) : '';
+  return out;
+}
+function designTabHtml(tab, d) {
+  const field = (label, html, id) => `<div class="field"><label${id ? ` for="${id}"` : ''}>${label}</label>${html}</div>`;
+  const opts = (k, list) => `<div class="opts" role="group">${list.map(([v, label]) => `<button class="${d[k] === v ? 'sel' : ''}" aria-pressed="${d[k] === v}" data-k="${k}" data-v="${v}">${label}</button>`).join('')}</div>`;
+  const colours = (k, none) => `<div class="swatches">${none ? `<button class="none${d[k] ? '' : ' sel'}" data-k="${k}" data-v="" aria-label="${none}" title="${none}"></button>` : ''}` +
+    DESIGN_COLORS.map(c => `<button class="${d[k] === c ? 'sel' : ''}" style="background:${c}" data-k="${k}" data-v="${c}" aria-label="Colour ${c}" title="${c}"></button>`).join('') +
+    `<input type="color" class="${d[k] && !DESIGN_COLORS.includes(d[k]) ? 'sel' : ''}" data-k="${k}" value="${d[k] || '#ffffff'}" aria-label="Any colour" title="Any colour"></div>`;
+  if (tab === 'shape') return field('Name', `<input id="d-name" maxlength="18" value="${escapeHtml(d.name)}" autocomplete="off" spellcheck="false">`, 'd-name') +
+    field('Body', opts('body', Object.entries(DESIGN_BODIES).map(([k, b]) => [k, b.name]))) +
+    `<div class="field"><label>Shape</label>${DESIGN_SLIDERS.map(([k, label]) => `<div class="slider"><span id="dl-${k}">${label}</span><input type="range" min="0" max="100" step="1" value="${Math.round(d[k] * 100)}" data-k="${k}" aria-labelledby="dl-${k}"></div>`).join('')}</div>`;
+  if (tab === 'paint') return field('Body colour', colours('paint')) + field('Roof', colours('roofc', 'Same as the body')) + field('Stripes, wing and trim', colours('accent')) + field('Stripes', opts('stripe', DESIGN_CHOICES.stripe)) +
+    field('Wheels', colours('rimc')) + field('Underglow', colours('glow', 'No underglow')) + field('Racing number', `<input id="d-num" inputmode="numeric" maxlength="2" value="${escapeHtml(d.num)}" placeholder="None" autocomplete="off">`, 'd-num');
+  if (tab === 'parts') return field('Wheels', opts('rim', DESIGN_CHOICES.rim)) + field('Wing', opts('wing', DESIGN_CHOICES.wing)) + field('Lights', opts('lights', DESIGN_CHOICES.lights)) +
+    field('Extras', `<div class="opts" role="group">${DESIGN_EXTRAS.map(([k, label]) => `<button class="${d[k] ? 'sel' : ''}" aria-pressed="${!!d[k]}" data-k="${k}" data-v="toggle">${label}</button>`).join('')}</div>`);
+  const b = carById(d.base), st = carStats(b), row = (label, v, txt) => `<span>${label}</span><div class="bar"><b style="width:${Math.round(v * 100)}%"></b></div><span class="v">${txt}</span>`;
+  return `<p class="empty-note">Your car drives like one of the free cars. Pick which one.</p><div class="car-grid">${DESIGN_STARTERS.map(id => { const c = carById(id), s2 = carStats(c);
+    return `<button class="car-card${id === d.base ? ' sel' : ''}" data-k="base" data-v="${id}"><span class="nm">${escapeHtml(c.name)}</span><span class="cl">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h</span><span class="mini">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; }).join('')}</div>` +
+    `<div class="stats">${row('Top speed', st.speed, Math.round(b.vmax * 3.6 * SPEEDO) + ' km/h')}${row('Acceleration', st.accel, '')}${row('Grip', st.grip, '')}${row('Drift', st.drift, '')}</div>`;
+}
+function reviewHtml(e) {
+  const d = e.design, label = (list, v) => (list.find(o => o[0] === v) || ['', v])[1];
+  const rows = [['Body', DESIGN_BODIES[d.body].name], ['Handling', carById(d.base).name], ['Wheels', label(DESIGN_CHOICES.rim, d.rim)], ['Wing', label(DESIGN_CHOICES.wing, d.wing)], ['Lights', label(DESIGN_CHOICES.lights, d.lights)],
+    ['Stripes', label(DESIGN_CHOICES.stripe, d.stripe)], ['Extras', DESIGN_EXTRAS.filter(([k]) => d[k]).map(o => o[1]).join(', ') || 'None'], ['Number', d.num || 'None'], ['Sent', e.at ? new Date(e.at).toLocaleString() : '–']];
+  return `<p class="empty-note">This entry is in the showroom. Pick it and everyone can drive it from their garage, with ${escapeHtml(e.nick)}’s name on it, until you pick another.</p><dl class="d-sum">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>`;
+}
+function renderDesigner() {
+  const d = designer.draft, R = designer.review, e = R && R.list[R.i]; if (!d) return;
+  const isWinner = e && design.cotm && design.cotm.uid === e.uid && design.cotm.month === e.month;
+  $('d-eyebrow').textContent = R ? `Car of the Month · entry ${R.i + 1} of ${R.list.length}` : 'Car Designer';
+  $('d-title').textContent = cleanText(d.name, 18) || 'My car';
+  $('d-sub').textContent = R ? `by ${e.nick} · ${monthName(e.month)}${isWinner ? ' · the Car of the Month now' : ''}` : DESIGN_BODIES[d.body].name + ' · ' + carById(d.base).name + ' handling';
+  $('d-save').textContent = R ? 'Pick this car' : 'Save'; $('d-save').hidden = !!isWinner;
+  $('d-tabs').innerHTML = R ? '' : DESIGN_TABS.map(([k, t]) => `<button role="tab" class="${designer.tab === k ? 'sel' : ''}" aria-selected="${designer.tab === k}" data-tab="${k}">${t}</button>`).join('');
+  $('d-body').innerHTML = R ? reviewHtml(e) : designTabHtml(designer.tab, d);
+  $('d-foot').innerHTML = R ? (R.list.length > 1 ? '<button class="btn" data-act="prev">Previous</button><button class="btn" data-act="next">Next</button>' : '') + (design.cotm ? '<button class="btn" data-act="clear">Remove the Car of the Month</button>' : '') + '<button class="btn" data-act="close">Close</button>'
+    : '<button class="btn" data-act="random">Surprise me</button><button class="btn" data-act="close">Cancel</button>';
+}
+$('d-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; designer.tab = b.dataset.tab; renderDesigner(); });
+$('d-body').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'), d = designer.draft; if (!b || !d || designer.review) return;
+  const k = b.dataset.k, v = b.dataset.v; d[k] = v === 'toggle' ? !d[k] : v;
+  renderDesigner(); designerApply(true); blip(560, 0.04);
+});
+$('d-body').addEventListener('input', e => {
+  const t = e.target, d = designer.draft; if (!d || designer.review) return;
+  if (t.id === 'd-name') { d.name = t.value; $('d-title').textContent = cleanText(t.value, 18) || 'My car'; return; }
+  if (t.id === 'd-num') { t.value = t.value.replace(/\D/g, '').slice(0, 2); d.num = t.value; designerApply(); return; }
+  const k = t.dataset.k; if (!k) return;
+  if (t.type === 'range') d[k] = +t.value / 100;
+  else if (t.type === 'color') { d[k] = t.value.toLowerCase(); t.parentElement.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); t.classList.add('sel'); }
+  designerApply();
+});
+$('d-foot').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, R = designer.review;
+  if (a === 'close') designerClose();
+  else if (a === 'random') { designer.draft = randomDesign(designer.draft); renderDesigner(); designerApply(true); }
+  else if (a === 'prev' || a === 'next') { R.i = (R.i + (a === 'next' ? 1 : -1) + R.list.length) % R.list.length; designer.draft = R.list[R.i].design; renderDesigner(); designerApply(true); }
+  else if (a === 'clear') askClearCotm();
+});
+$('d-save').onclick = () => designer.review ? askPickCotm() : designerSave();
+
+// ---- Car of the Month -------------------------------------------------------
+function askCotmEnter() {
+  const d = design.mine; if (!d || !community.db || !community.me) return;
+  const month = monthKey(), sent = store.get('mt.cotmSent', null), again = sent && sent.month === month;
+  openModal(`<div class="eyebrow">Car of the Month · ${escapeHtml(monthName(month))}</div><h2>Enter ${escapeHtml(d.name)}?</h2>
+    <p class="empty-note">Each month the creator picks one player’s car to be the <b>Car of the Month</b>. Everyone can drive it from their garage, with its designer’s name on it, until the next one is picked.</p>
+    <p class="empty-note">${again ? `You’ve entered ${escapeHtml(sent.name || 'a car')} this month. Sending this one replaces it.` : 'You can enter one car a month (sending another one later replaces it).'} It goes with your name, <b>${escapeHtml(settings.nick || 'Player')}</b>.</p>
+    <p class="modal-err" id="m-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-send">Send it</button><button class="btn" id="m-done">Not now</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-send').onclick = async () => {
+    const b = $('m-send'); b.disabled = true; b.textContent = 'Sending…';
+    try {
+      await community.db.doc(`cotm/${month}/entries/${community.me}`).set({ v: 1, design: d, nick: settings.nick || 'Player', at: Date.now() });
+      store.set('mt.cotmSent', { month, name: d.name }); closeModal(); toast(d.name + ' is entered for Car of the Month'); blip(660, 0.08); if (game.state === 'garage') renderGarage();
+    } catch (er) {
+      const m = $('m-err'); if (m) { m.textContent = er && er.code === 'invalid_argument' ? 'Car of the Month isn’t open yet. Try again soon.' : 'That didn’t send. Check your connection and try again.'; m.hidden = false; }
+      b.disabled = false; b.textContent = 'Send it';
+    }
+  };
+}
+// The owner: this month's and last month's entries, newest first, one at a time in the designer.
+async function openReview() {
+  if (!community.db || !community.owner) return;
+  const cur = monthKey(), list = []; toast('Loading the entries…');
+  try {
+    for (const month of [cur, monthBefore(cur)]) {
+      const snap = await community.db.collection(`cotm/${month}/entries`).get();
+      for (const doc of snap.docs) { const x = doc.data(); if (x && x.design && !isBlocked(doc.id)) list.push({ uid: doc.id, month, nick: maskRude(cleanText(String(x.nick || ''), 24)) || 'Player', design: normDesign(x.design), at: +x.at || 0 }); }
+    }
+  } catch (e) { toast('The entries didn’t load. Have the new Firestore rules been published? (README.md)'); return; }
+  if (!list.length) { toast('No entries yet, this month or last'); return; }
+  list.sort((a, b) => b.at - a.at);
+  if (game.preview) endPreview();
+  designer.review = { list, i: 0 }; designer.draft = list[0].design;
+  setState('designer'); designerApply(true); renderDesigner();
+}
+function askPickCotm() {
+  const R = designer.review, e = R && R.list[R.i]; if (!e) return;
+  openModal(`<div class="eyebrow">Car of the Month</div><h2>Pick ${escapeHtml(e.design.name)}?</h2>
+    <p class="empty-note">By ${escapeHtml(e.nick)}. Everyone can drive it from their garage, with ${escapeHtml(e.nick)}’s name on it${design.cotm ? `, in place of ${escapeHtml(design.cotm.design.name)}` : ''}.</p>
+    <p class="modal-err" id="m-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-pick">Make it Car of the Month</button><button class="btn" id="m-done">Cancel</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-pick').onclick = async () => {
+    const b = $('m-pick'); b.disabled = true; const w = { v: 1, month: e.month, uid: e.uid, nick: e.nick, design: e.design, at: Date.now() };
+    try { await community.db.doc('cotm/winner').set(w); setCotm(w); closeModal(); toast(e.design.name + ' is the Car of the Month'); renderDesigner(); }
+    catch (er) { const m = $('m-err'); if (m) { m.textContent = 'That didn’t save. Have the new Firestore rules been published? (README.md)'; m.hidden = false; } b.disabled = false; }
+  };
+}
+function askClearCotm() {
+  if (!design.cotm) return;
+  openModal(`<div class="eyebrow">Car of the Month</div><h2>Remove ${escapeHtml(design.cotm.design.name)}?</h2>
+    <p class="empty-note">It goes from everyone’s garage, and there’s no Car of the Month until you pick another.</p>
+    <div class="row"><button class="btn primary" id="m-clear">Remove it</button><button class="btn" id="m-done">Cancel</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-clear').onclick = async () => { try { await community.db.doc('cotm/winner').delete(); setCotm(null); closeModal(); renderDesigner(); } catch (e) { toast('That didn’t save. Try again.'); } };
+}
+// Everyone: the current Car of the Month, kept on the device too so it's there straight away next time.
+function watchCotm(db) { db.doc('cotm/winner').onSnapshot(s => setCotm(s.exists ? s.data() : null), () => {}); }
+function setCotm(x) {
+  const c = cleanCotm(x); if (JSON.stringify(c) === JSON.stringify(design.cotm)) return;
+  design.cotm = c; store.set('mt.cotm', c); registerDesigns();
+  const racing = game.state === 'race' || game.state === 'paused' || game.state === 'finished';
+  if (settings.car === 'cotm' && !racing && game.car) {
+    if (c) selectCar('cotm'); else { selectCar('street'); toast('There’s no Car of the Month just now, so you’re in the Street GT'); }
+    if (game.state === 'garage') showroomCar();
+  }
+  if (c && c.uid === community.me && store.get('mt.cotmWon', '') !== c.month + '/' + c.at) { store.set('mt.cotmWon', c.month + '/' + c.at); flash('Car of the Month!', 'var(--gold)'); toast('Your ' + c.design.name + ' is the Car of the Month! Everyone can drive it now.'); }
+  if (game.state === 'garage') renderGarage();
+}
 
 function showFinish(time, prevPB, isPB, board, extra = []) {
   $('fin-track').textContent = world.track.name;
@@ -6152,7 +6651,7 @@ function setBlocked(uid, on) {
   if (game.state === 'online') mpRender();
 }
 // Delete everything this player has in the shared lists: their name, times and
-// ghosts, and published tracks. (Times kept on this device stay.)
+// ghosts, published tracks and Car of the Month entries. (Times kept on this device stay.)
 async function deleteOnlineData() {
   const db = community.db, me = community.me; if (!db || !me) return false;
   try {
@@ -6160,6 +6659,8 @@ async function deleteOnlineData() {
     const t = await db.doc('times/' + me).get(), best = (t.exists && t.data().best) || {};
     for (const k of Object.keys(best)) if (best[k] && best[k].g) await ghostRef(me, k).delete();
     await Promise.all(['times/', 'players/', 'community/'].map(p => db.doc(p + me).delete()));
+    const m = monthKey(); await Promise.all([m, monthBefore(m)].map(k => db.doc(`cotm/${k}/entries/${me}`).delete().catch(() => {})));
+    store.del('mt.cotmSent');
     times.pending.clear(); players.sent = settings.nick; // don't put the name straight back
     return true;
   } catch (e) { return false; }
@@ -6583,7 +7084,10 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'KeyE') openEditor({ name: 'My track', tiles: [] });
     else if (e.code === 'KeyG') openGarage();
   } else if (st === 'garage') {
-    if (e.code === 'Enter' || e.code === 'Escape') $('g-done').onclick();
+    if (game.adbreak) { if (e.code === 'Escape') $('ad-close').onclick(); }
+    else if (e.code === 'Enter' || e.code === 'Escape') $('g-done').onclick();
+  } else if (st === 'designer') {
+    if (e.code === 'Escape') designerClose();
   } else if (st === 'editor') {
     const piece = PALETTE.find(k => TYPES[k].key === e.key);
     if (piece) selectPiece(piece);
@@ -6740,7 +7244,7 @@ function frame(now) {
     updateAudio(car, true, input.gas);
   } else if (st === 'paused') {
     updateAudio(car, false, 0); rallyRender(false);
-  } else if (st === 'garage') {
+  } else if (st === 'garage' || st === 'designer') {
     // Showroom: the car sits still while the camera circles it.
     game.orbit += dt * 0.35; car.syncMesh(0);
     const c = car.pos; const wide = window.innerWidth > 760;
@@ -6808,7 +7312,7 @@ $('btn-install').onclick = async () => {
   $('m-done').onclick = closeModal;
 };
 // Debug/test hooks.
-window.__mt = { Ammo: () => A, routeSpeeds, phys, game, world, nearestOnCentreline, surfaceAt, OFFICIAL, selectCar, events, CARS, TYPES, generateSeq, randomTrack, dailyTrack, turtle, occupied, openGarage, computeRoute, medalTimes, demoInput, physicsTick, loadTrack, spawnPoint, PHYS_DT, setState, startTrack, encodeTrack, decodeTrack, onFinish, boardKey, packGhost, unpackGhost, mp, renderer, scenery, editor, CITY, CITY_COURSES, cityJoin, tilePoint, openEditor, editorTrack, goToCourse, showCourses, cpu, rallyCpu, rallyNow, cityCpuCount, buildCarModel, footprint };
+window.__mt = { Ammo: () => A, routeSpeeds, phys, game, world, nearestOnCentreline, surfaceAt, OFFICIAL, selectCar, events, CARS, TYPES, generateSeq, randomTrack, dailyTrack, turtle, occupied, openGarage, computeRoute, medalTimes, demoInput, physicsTick, loadTrack, spawnPoint, PHYS_DT, setState, startTrack, encodeTrack, decodeTrack, onFinish, boardKey, packGhost, unpackGhost, mp, renderer, scenery, editor, CITY, CITY_COURSES, cityJoin, tilePoint, openEditor, editorTrack, goToCourse, showCourses, cpu, rallyCpu, rallyNow, cityCpuCount, buildCarModel, footprint, design, designSpec, normDesign, randomDesign, openDesigner, setCotm, CAR_BY_ID };
 // Ammo() returns a "thenable" module: wait for it with .then (awaiting it never settles).
 // Its memory can't grow once it starts, so it gets 128 MB (64 by default) for the
 // City and the biggest community tracks.
