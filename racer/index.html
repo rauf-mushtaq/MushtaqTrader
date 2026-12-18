@@ -2898,8 +2898,7 @@ function surfaceAt(tiles, p, maxAbove, maxBelow, kerbs) {
 // Physics engine: Ammo.js (Bullet). The road, its kerbs, the ground and tunnel
 // roofs are static triangle meshes, and each car is a Bullet raycast vehicle: a rigid
 // chassis on four raycast wheels with sprung suspension. The kerbs are solid road
-// that a car rides up, and hit fast takes off over like a ramp (see kerbRamp; there's
-// no invisible wall above them). Tunnel
+// that a car rides up like a ramp (there's no invisible wall above them). Tunnel
 // walls, pillars and blocks are handled by the car itself: a smash throws the car up
 // tumbling (see smash), and a lighter hit is an impulse at the corner that touched
 // (see impact), so it costs speed and knocks the car off line. The tyres (grip, engine, brakes) are a friction-circle model fed
@@ -2913,16 +2912,6 @@ function surfaceAt(tiles, p, maxAbove, maxBelow, kerbs) {
 // either way (off the road and back on) without hanging on an edge. WALL_H is how
 // tall it is. Tunnels keep tall, straight walls (TUNNEL_IN), under their roof.
 const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.2, 0.82], [7.4, 0.7], [7.65, 0.48], [7.95, 0.2], [8.3, -0.1], [8.6, -0.3], [8.9, -0.42], [9.1, -0.45]];
-// The kerb's height above the road at x across from the centre line (either side).
-function kerbAt(x) {
-  if (x <= KERB[0][0]) return 0;
-  for (let k = 1; k < KERB.length; k++) if (x <= KERB[k][0]) { const [x0, y0] = KERB[k - 1], [x1, y1] = KERB[k]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
-  return KERB[KERB.length - 1][1];
-}
-// Kerbs as ramps (see kerbRamp): from this speed (m/s) a car takes off from a kerb it hits,
-// climbing at most this fast (m/s); one that only brushes it is turned along it this fast
-// (m/s², sideways). KERB_TOP is how far out the top of the kerb is.
-const KERB_RAMP = 22, KERB_LIFT = 12, KERB_GUIDE = 30, KERB_TOP = KERB.reduce((a, b) => b[1] > a[1] ? b : a)[0];
 // A centre line cut into runs of frames [a, b]: a run grows while the frames stay
 // on one straight line with the same sideways and up directions, so anything
 // swept across the road between a and b is flat and needs only one face.
@@ -3123,13 +3112,6 @@ class Car {
     hull.recalcLocalAabb(); hull.setMargin(mg);
     const belly = new A.btBoxShape(new A.btVector3(Math.max(0.2, innerX), (mountY - bottom) / 2, 0.6 * Math.min(zF, -zR)));
     belly.setMargin(Math.min(0.1, (mountY - bottom) * 0.4));
-    // The underside's corners (the hull's and the belly's), which kerbRamp keeps off the kerbs.
-    const bx = Math.max(0.2, innerX), bz = 0.6 * Math.min(zF, -zR);
-    this.under = [];
-    for (const sx of [-1, 1]) {
-      for (const [z, y] of [[zF, mountY], [zR, mountY], [this.hl - 0.15, mountY + rise], [-(this.hl - 0.15), mountY + rise]]) this.under.push(new V3(sx * (this.hw - 0.05), y, z));
-      for (const z of [bz, -bz]) this.under.push(new V3(sx * bx, bottom, z));
-    }
     const shape = new A.btCompoundShape(); const ct = new A.btTransform(); ct.setIdentity(); shape.addChildShape(ct, hull);
     const cb = new A.btTransform(); cb.setIdentity(); cb.setOrigin(new A.btVector3(0, (mountY + bottom) / 2, 0)); shape.addChildShape(cb, belly);
     const tr = new A.btTransform(); tr.setIdentity(); tr.setOrigin(new A.btVector3(0, 5, 0));
@@ -3163,7 +3145,7 @@ class Car {
   clearState(speed) {
     this.grounded = true; this.surf = 'road'; this.steer = 0; this.steerAng = 0; this.fs = speed; this.slip = 0; this.airTime = 0;
     this.drifting = false; this.driftTime = 0; this.slideCool = 0; this.boostT = 0; this.boostAmt = 0; this.flipT = 0; this.rightings = 0; this.fromKicker = false; this.driftGrip = 1; this.landT = 0; this.settleT = 0; this.padCool = 0;
-    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0; this.kerbT = 0; this.kerbHop = 0;
+    this.nPrev = null; this.prevBeta = 0; this.holding = false; this.twisty = false; this.glueT = 0; this.crashT = 0; this.vaultT = 0; this.tumbleT = 0;
     for (const w of this.wheels || []) { w.len = SUSP_L - this.c0; w.contact = false; w.slip = 0; w.vLong = speed; }
   }
   setColor(c) { this.mesh.userData.paint.color.set(c); }
@@ -3227,7 +3209,7 @@ class Car {
 
   step(dt, input) {
     const sp = this.spec, q = this.q;
-    if (this.vaultT > 0) this.vaultT -= dt; if (this.tumbleT > 0) this.tumbleT -= dt; if (this.kerbT > 0) this.kerbT -= dt;
+    if (this.vaultT > 0) this.vaultT -= dt; if (this.tumbleT > 0) this.tumbleT -= dt;
     // Tumbling after a crash, the body grips and bounces off the road so the car rolls
     // (otherwise it's frictionless, so a scraped belly slides), and nothing holds it level.
     const tumbling = this.tumbleT > 0, rough = tumbling || new V3(0, 1, 0).applyQuaternion(q).y < 0.5; // (on its roof or side it grips too, so it stops)
@@ -3254,8 +3236,6 @@ class Car {
     const hand = !!input.drift;
     const aero = 1 + sp.df * (speed / 50) ** 2;
     const contacts = this.wheels.filter(w => w.contact).length;
-    // A hop off a kerb (see kerbRamp): 1 taking off, 2 in the air, over once it lands.
-    if (this.kerbHop === 2 ? contacts >= 2 : this.kerbHop === 1 && !(this.kerbT > 0)) this.kerbHop = 0;
     // Sustained drift: once the tail is out (from the handbrake), steering into
     // the slide keeps the rear tyres a little loose; let go or counter-steer and
     // grip comes back.
@@ -3401,9 +3381,8 @@ class Car {
         if (below && below.surf !== 'grass' && TWISTY.has(below.type) && (below.n.y > 0.5 || this.airTime < 0.5)) F.addScaledVector(below.n, -24 * clamp(0.5 + below.n.y * 0.6, 0, 1));
       }
       // In the air, steering turns the car and the handbrake works as an air brake
-      // that stops it rotating; the car lines itself up to land (below). Off a kerb
-      // (a short hop, likely mid-corner) it lands facing the way it's going instead.
-      if (this.kerbHop) this.kerbHop = 2; else T.addScaledVector(up, -this.steer * 5);
+      // that stops it rotating; the car lines itself up to land (below).
+      T.addScaledVector(up, -this.steer * 5);
       this.landing = this.predictLanding();
     }
     this.vel.addScaledVector(F, dt);
@@ -3430,15 +3409,7 @@ class Car {
     const onTwisty = road && road.surf !== 'grass' && TWISTY.has(road.type);
     const twisty = road && road.surf !== 'grass' && (held || this.glueT > 0) && (contacts >= 1 || (onTwisty && this.airTime < 0.25));
     this.twisty = twisty;
-    // A kerb hit fast is ridden like a ramp (see kerbRamp), and the car keeps the road's
-    // attitude while it does, rather than tipping with the wheels that are on the kerb.
-    const kerbN = tumbling ? null : this.kerbRamp(around, dt, speed);
-    // Nor does a kerb under one end of the car swing it round: yaw past what the steering asks is damped.
-    if (kerbN && this.kerbT > 0 && contacts >= 1 && !hand && fs > 10) {
-      const over = this.w.dot(up) - fs * Math.tan(steerAng) / (this.axleZ[0] - this.axleZ[1]);
-      if (Math.abs(over) > SPIN_SLACK) this.w.addScaledVector(up, -Math.sign(over) * (Math.abs(over) - SPIN_SLACK) * (1 - Math.exp(-SPIN_DAMP * dt)));
-    }
-    let nFollow = tumbling ? null : twisty ? road.n : kerbN && this.kerbT > 0 && contacts >= 1 ? kerbN : contacts >= 2 ? this.n : null;
+    let nFollow = tumbling ? null : twisty ? road.n : contacts >= 2 ? this.n : null;
     if (twisty && onSlope && under.every(r => r && r.surf !== 'grass')) nFollow = under[0].n.clone().add(under[1].n).normalize();
     if (nFollow) {
       const target = new V3().crossVectors(up, nFollow).multiplyScalar(9);
@@ -3461,20 +3432,12 @@ class Car {
       // roll building up, so the car neither tips over nor noses down.
       if (contacts === 1 && !tumbling) { const wy = this.w.dot(up); this.w.addScaledVector(up, -wy).multiplyScalar(Math.exp(-8 * dt)).addScaledVector(up, wy); }
       // In the air: line the car up with the road where it will come down, turning
-      // faster the closer the touchdown, so it lands flat on its wheels (yaw is left alone,
-      // but off a kerb it turns to face the way the car is going, to land without scrubbing).
+      // faster the closer the touchdown, so it lands flat on its wheels (yaw is left alone).
       else if (!contacts && !(this.tumbleT > 0)) {
         const L = this.landing, want = new V3().crossVectors(up, L ? L.n : UP).divideScalar(Math.max(0.12, (L ? L.t : 1) * 0.6));
         want.addScaledVector(up, -want.dot(up));
-        let wy = this.w.dot(up); const wp = this.w.clone().addScaledVector(up, -wy);
-        wp.lerp(want, 1 - Math.exp(-8 * dt));
-        if (this.kerbHop) {
-          const fa = new V3(0, 0, 1).applyQuaternion(this.q), va = this.vel.clone();
-          fa.addScaledVector(up, -fa.dot(up)); va.addScaledVector(up, -va.dot(up));
-          const ang = Math.atan2(fa.clone().cross(va).dot(up), fa.dot(va));
-          if (va.length() > 5 && Math.abs(ang) < 1.75) wy += (ang / Math.max(0.12, (L ? L.t : 1) * 0.6) - wy) * (1 - Math.exp(-8 * dt));
-        }
-        this.w.copy(wp).addScaledVector(up, wy);
+        const wy = this.w.dot(up); const wp = this.w.clone().addScaledVector(up, -wy);
+        wp.lerp(want, 1 - Math.exp(-8 * dt)); this.w.copy(wp).addScaledVector(up, wy);
       }
       this.nPrev = null;
     }
@@ -3563,85 +3526,6 @@ class Car {
       }
     }
     if (this.pos.y < -20) { this.flipT = 0; events.flipped = true; }
-  }
-  // Kerbs as ramps. Fast, the suspension can't lift the car up a kerb's steep inside in
-  // time: the body would slam into it (a sudden stop, like a wall), or the wheels on it
-  // would kick that side up and roll the car over. So a car that comes at a kerb fast
-  // (from KERB_RAMP) takes off from it like from a ramp: as its wheels reach it, it's sent
-  // up just fast enough to clear the top, level and at full speed, and lands on its wheels
-  // beyond. Hit too steeply to clear it climbing at most KERB_LIFT, its path turns along the
-  // kerb until it can (at the same speed); hit too glancingly to clear it at all, the kerb
-  // turns it back onto the road. Slower, the wheels ride up it themselves. Either way the
-  // body is kept off the kerb (lifted as it would rise up the kerb's shape), and the same
-  // goes for coming back over a kerb from the grass. Returns the road's "up" there (null
-  // away from kerbed road), and, fast, sets kerbT while the car is on or over a kerb, to keep it level.
-  kerbRamp(tiles, dt, speed) {
-    if (speed < 2) return null;
-    let c = null;
-    for (const t of tiles) {
-      const T = TYPES[t.type];
-      if (t.type === 'tunnel' || T.open || T.wallH || TWISTY.has(t.type) || !t.cl.box.containsPoint(this.pos)) continue;
-      const cc = nearestOnCentreline(t.cl, this.pos);
-      if (Math.abs(cc.along) > 0.05 || Math.abs(cc.lat) > 11 || cc.h < -1 || cc.h > 4) continue;
-      if (!c || Math.abs(cc.h) < Math.abs(c.h)) c = cc;
-    }
-    if (!c || c.N.y < 0.5) return null;
-    const N = c.N, Bo = c.B.clone().multiplyScalar(Math.sign(c.lat) || 1); // (out toward the nearer kerb)
-    const rel = this.pos.clone().sub(c.q), r = new V3(), v = new V3();
-    const vLat = this.vel.dot(Bo), s = Math.sign(vLat) || 1, vl = Math.abs(vLat);
-    // Turn the car's path over the road so it crosses at `out` (m/s), at the same speed
-    // (and with `nose`, the car with it, so its tyres don't scrub).
-    const turn = (out, nose) => {
-      const vO = this.vel.dot(Bo), vn = this.vel.dot(N), along = this.vel.clone().addScaledVector(Bo, -vO).addScaledVector(N, -vn), la = along.length(), flat = Math.hypot(la, vO);
-      if (la > 0.5 && Math.abs(out) < flat) {
-        const was = along.clone().addScaledVector(Bo, vO), now = along.clone().multiplyScalar(Math.sqrt(flat * flat - out * out) / la).addScaledVector(Bo, out);
-        this.vel.copy(now).addScaledVector(N, vn);
-        if (nose) { this.q.premultiply(new THREE.Quaternion().setFromAxisAngle(N, Math.atan2(was.clone().cross(now).dot(N), was.dot(now)))); this.pushTransform(); }
-      }
-    };
-    // The bottoms of the wheels at their normal ride height: across (e) and up (h) from the road.
-    const wheels = this.wheels.map(wh => { r.set(wh.m.x + Math.sign(wh.m.x) * 0.1, -this.spec.comY, wh.m.z).applyQuaternion(this.q).add(rel); return { e: r.dot(Bo), h: r.dot(N) }; });
-    // A wheel meeting a kerb that rises ahead of it, and a wheel up on a kerb's slope (side:
-    // which way is down off it, -1 back to the road, 1 out to the grass).
-    const meets = vl > 0.5 && wheels.some(p => p.h < kerbAt(p.e) + 0.05 && kerbAt(p.e + s * 0.15) > kerbAt(p.e) + 0.01);
-    const on = wheels.find(p => p.e > KERB[0][0] && p.e < KERB[KERB.length - 1][0] && p.h < kerbAt(p.e) + 0.05), side = on && on.e > KERB_TOP ? 1 : -1;
-    if ((meets || on) && speed > KERB_RAMP) this.kerbT = Math.max(this.kerbT, 0.3);
-    if (speed > KERB_RAMP && this.grounded && this.vel.dot(N) > -3) {
-      let launched = false;
-      if (meets) {
-        // How fast it has to rise, crossing at x m/s, for every wheel to clear the kerb up to its top.
-        const clear = x => {
-          let up = 0;
-          for (const p of wheels) for (const [ke, kh] of KERB) {
-            const d = (ke - p.e) * s; if (d < 0.01 || (ke - KERB_TOP) * s > 0) continue;
-            const t = d / x; up = Math.max(up, (kh + 0.06 - p.h + GRAV / 2 * t * t) / t);
-          }
-          return up;
-        };
-        let x = vl, up = clear(x);
-        if (up > KERB_LIFT && clear(x * 0.8) < up) { // too steep: cross it more slowly
-          for (let f = 0.95; f > 0.2 && up > KERB_LIFT; f -= 0.05) up = clear(x = vl * f);
-          if (up <= KERB_LIFT) turn(s * x);
-        }
-        if (up <= KERB_LIFT) { const vn = this.vel.dot(N), go = Math.max(vn, up * 1.05 + 0.2); this.vel.addScaledVector(N, go - vn); this.kerbT = 0.4; this.kerbHop = 1; launched = true; }
-      }
-      // Only brushing it (too glancing to clear it), or riding along it: it eases the car
-      // back off it, the way it came, at the same speed.
-      if (!launched && on) { const cur = this.vel.dot(Bo), tgt = side * 1.5; if ((tgt - cur) * side > 0) turn(cur + clamp(tgt - cur, -KERB_GUIDE * dt, KERB_GUIDE * dt), true); }
-    }
-    // The underside: lift the car as fast as the kerb under it rises this step.
-    let need = -Infinity;
-    for (const p of this.under) {
-      r.copy(p).applyQuaternion(this.q); v.crossVectors(this.w, r).add(this.vel); r.add(rel);
-      const e = r.dot(Bo), h = r.dot(N), k0 = kerbAt(e), k1 = kerbAt(e + v.dot(Bo) * dt);
-      if (k1 > k0 && h < k1) need = Math.max(need, (k1 - Math.max(h, k0)) / dt);
-    }
-    const vN = this.vel.dot(N);
-    if (need > vN) {
-      if (need > KERB_LIFT) { turn(this.vel.dot(Bo) * KERB_LIFT / need); need = KERB_LIFT; } // (too steep: turn along it)
-      this.vel.addScaledVector(N, need - vN);
-    }
-    return N;
   }
   // A hit on a barrier or a block: an impulse at the corner of the car that touched
   // (n points away from what was hit, u is "up"), so the car bounces off and loses
