@@ -2912,6 +2912,12 @@ function surfaceAt(tiles, p, maxAbove, maxBelow, kerbs) {
 // either way (off the road and back on) without hanging on an edge. WALL_H is how
 // tall it is. Tunnels keep tall, straight walls (TUNNEL_IN), under their roof.
 const KERB = [[5.5, 0], [5.85, 0.04], [6.15, 0.15], [6.42, 0.32], [6.62, 0.52], [6.78, 0.7], [6.92, 0.82], [7.05, 0.85], [7.2, 0.82], [7.4, 0.7], [7.65, 0.48], [7.95, 0.2], [8.3, -0.1], [8.6, -0.3], [8.9, -0.42], [9.1, -0.45]];
+// Up a ramp the kerb is a face per frame, and a Pro car's body crossing it fast can
+// catch on a seam between two of them, which stops it dead. A hit that takes more
+// than KERB_CATCH m/s of speed along the track, or pushes the car back off the kerb
+// that much more than it lifts it (as a wall would), is a catch like that, and the
+// car glances off the kerb instead, as off a smooth face this steep (see glanceKerb).
+const KERB_CATCH = 6, KERB_FACE = 40 * Math.PI / 180;
 // A centre line cut into runs of frames [a, b]: a run grows while the frames stay
 // on one straight line with the same sideways and up directions, so anything
 // swept across the road between a and b is flat and needs only one face.
@@ -3190,6 +3196,33 @@ class Car {
     }
     return out;
   }
+  // A Pro car heading fast into the kerb of a climbing ramp: which way is out over
+  // that kerb, which way is on up the ramp, and the road's up there (or null).
+  rampKerb(tiles) {
+    if (!this.spec.pro || this.vel.lengthSq() < 25 * 25) return null;
+    for (const t of tiles) {
+      if ((t.type !== 'ramp' && t.type !== 'longramp' && t.type !== 'steep') || !t.cl.box.containsPoint(this.pos)) continue;
+      const c = nearestOnCentreline(t.cl, this.pos), lat = Math.abs(c.lat);
+      if (Math.abs(c.along) > 0.05 || c.h < -1 || c.h > 4 || lat < KERB[0][0] - this.hw - 0.3 || lat > KERB[KERB.length - 1][0] + 1) continue;
+      const out = c.B.clone().multiplyScalar(Math.sign(c.lat)), P = t.cl.pts, ahead = P[c.i + 1].clone().sub(P[c.i]).normalize();
+      if (this.vel.dot(ahead) < 0) ahead.negate();
+      if (ahead.y <= 0 || this.vel.dot(out) < 2) continue;
+      return { out, ahead, n: c.N };
+    }
+    return null;
+  }
+  // After a physics step on a climbing ramp's kerb (k from rampKerb, before = the
+  // velocity going into the step): if the body caught on a seam, the car glances off
+  // the kerb's face instead, keeping the speed it had along the track, and the spin
+  // the catch gave it is undone.
+  glanceKerb(k, before, wBefore, dt) {
+    const v = before.clone(); v.y -= GRAV * dt;
+    const dv = this.vel.clone().sub(v), back = -dv.dot(k.out) - Math.max(0, dv.dot(k.n)) * Math.tan(KERB_FACE);
+    if (dv.dot(k.ahead) > -KERB_CATCH && back < KERB_CATCH) return;
+    const n = k.out.clone().multiplyScalar(-Math.sin(KERB_FACE)).addScaledVector(k.n, Math.cos(KERB_FACE)), vn = v.dot(n);
+    if (vn < 0) v.addScaledVector(n, -vn);
+    this.vel.copy(v); this.w.copy(wBefore); this.pushVelocities();
+  }
   // Where the car will come down: follow its flight path ahead until it meets the
   // road (or the ground), and take that surface's "up" if it faces upward.
   predictLanding() {
@@ -3466,10 +3499,12 @@ class Car {
     if (this.settleT > 0) { this.settleT -= dt; const vn = this.vel.dot(this.n); if (vn > 0.5) this.vel.addScaledVector(this.n, 0.5 - vn); }
     this.pushVelocities();
     const before = this.vel.clone(); this.vBefore = before; // (how fast a wall hit really was, before the kerb turned it upward)
+    const kerbRamp = tumbling ? null : this.rampKerb(around), wBefore = kerbRamp && this.w.clone();
 
     phys.world.stepSimulation(dt, 0);
 
     this.readState();
+    if (kerbRamp) this.glanceKerb(kerbRamp, before, wBefore, dt);
     const near = this.nearbyTiles();
     const hitWall = this.collideWalls(near, dt), hitObs = this.collideObstacles(near);
     if (hitObs) this.collideWalls(near, dt); // barriers have the last word: an obstacle never shoves a car through one
