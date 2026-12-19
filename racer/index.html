@@ -109,6 +109,10 @@
   .garage-head h2 { font-family: var(--display); font-size: 28px; margin: 2px 0 0; line-height: 1.05; text-wrap: balance; }
   .garage-head .cls { color: var(--muted); font-size: 14px; margin-top: 3px; }
   .garage-head .btn { flex: 0 0 auto; }
+  /* A line from a racing great at the top of the garage (a tap shows another). */
+  .g-quote { flex: 0 0 auto; text-align: left; background: none; border: 0; border-left: 3px solid var(--signal); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 5px; }
+  .g-quote q { font-size: 16px; font-style: italic; line-height: 1.35; text-wrap: pretty; quotes: '“' '”'; }
+  .g-quote .by { font-family: var(--display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   .stats { display: grid; grid-template-columns: auto 1fr auto; gap: 7px 10px; align-items: center; font-size: 13px; }
   .stats .bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
   .stats .bar b { display: block; height: 100%; background: var(--signal); }
@@ -133,6 +137,7 @@
   @media (max-width: 760px) {
     #garage, #designer { align-items: flex-end; }
     .garage-panel { max-height: 58vh; }
+    .g-quote q { font-size: 14px; }
   }
   /* Your own car, the Car Designer and the ad that opens it */
   .own-act { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -447,6 +452,7 @@
 
 <div id="garage" class="screen" hidden>
   <div class="garage-panel glass">
+    <button class="g-quote" id="g-quote" title="Another quote"><q id="g-quote-text"></q><span class="by" id="g-quote-by"></span></button>
     <div class="garage-head">
       <div><div class="eyebrow">Garage</div><h2 id="g-name">Street GT</h2><div class="cls" id="g-cls"></div><div class="cls gold-line" id="g-gold"></div></div>
       <button class="btn primary" id="g-done">Drive <kbd>Enter</kbd></button>
@@ -6145,10 +6151,29 @@ function renderGarage() {
   $('g-cars').innerHTML = CARS.filter(car => !car.pro).map(card).join('');
   renderOwnCars(c);
 }
+// Words from racing greats (and a couple of the game's own) at the top of the garage:
+// a different one each time it opens, and a tap on it shows the next.
+const QUOTES = [
+  ['If you no longer go for a gap that exists, you are no longer a racing driver.', 'Ayrton Senna'],
+  ['If everything seems under control, you’re just not going fast enough.', 'Mario Andretti'],
+  ['You must always strive to be the best, but you must never believe that you are.', 'Juan Manuel Fangio'],
+  ['It is necessary to relax your muscles when you can. Relaxing your brain is fatal.', 'Stirling Moss'],
+  ['To finish first, first you have to finish.', 'Old racing saying'],
+  ['Speed isn’t always the answer. Control is.', 'MushtaqTrack'],
+  ['It’s not about the car. It’s about the driver.', 'MushtaqTrack'],
+];
+let quoteAt = Math.floor(Math.random() * QUOTES.length);
+function showQuote(step) {
+  quoteAt = (quoteAt + step) % QUOTES.length; const [q, by] = QUOTES[quoteAt];
+  $('g-quote-text').textContent = q; $('g-quote-by').textContent = '— ' + by;
+}
+$('g-quote').onclick = () => { showQuote(1); blip(620, 0.04); };
+showQuote(0); // (coming back from the Car Designer keeps the one that was showing)
 function openGarage() {
   if (!world.track) loadDemo();
   setState('garage');
   showroomCar(); clearSkids(); game.orbit = 0.6;
+  showQuote(1 + Math.floor(Math.random() * (QUOTES.length - 1)));
   renderGarage();
 }
 function showroomCar() { const { p, yaw } = spawnPoint(); p.addScaledVector(new V3(Math.sin(yaw), 0, Math.cos(yaw)), 16); game.car.reset(p, yaw); }
