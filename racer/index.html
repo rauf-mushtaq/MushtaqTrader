@@ -4076,6 +4076,7 @@ function releaseTouch() { touchPointers.clear(); refreshTouch(); }
 const game = {
   state: 'menu',         // menu | race | paused | finished | editor
   fromEditor: false,
+  editing: false,        // a track is open in the editor (test drives included); leaving saves it
   car: null, ghost: null, ghostData: null, rivals: [],
   started: false, time: 0, acc: 0,
   cpHit: new Set(), splits: [], lastCp: null,
@@ -4253,6 +4254,7 @@ function startTrack(track, fromEditor = false) {
   if (!world.track || world.track !== track) loadTrack(track);
   const r = world.route;
   if (!world.start) { toast('This track has no Start piece.'); return; }
+  if (game.editing && !fromEditor) editorLeave();
   game.fromEditor = fromEditor;
   setState('race');
   restartRace();
@@ -4541,6 +4543,7 @@ function drawMinimap() {
 // ============================================================================
 function setState(s) {
   if (game.preview && s !== 'garage') endPreview();
+  if (game.editing && !['editor', 'race', 'paused', 'finished'].includes(s)) editorLeave(); // (a test drive is still in the editor)
   game.state = s;
   $('menu').hidden = s !== 'menu';
   $('hud').hidden = !(s === 'race' || s === 'paused' || s === 'finished');
@@ -6996,6 +6999,7 @@ function openEditor(tr) {
   editor.target.set((Math.min(...xs) + Math.max(...xs)) / 2 * S, 0, (Math.min(...zs) + Math.max(...zs)) / 2 * S);
   editor.dist = clamp(Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) * S * 1.1 + 80, 80, 4000);
   world.track = null; world.group.clear(); world.cells.clear();
+  game.editing = true; editor.saved = editorSnapshot(); // (opened and left untouched, nothing is saved)
   setState('editor'); rebuildEditor(); renderPalette();
 }
 function editorTrack() { return { id: editor.id || 'draft', name: editor.name, env: editor.env, tiles: editor.tiles.map(stripTile), official: false }; }
@@ -7068,16 +7072,40 @@ function editorSave(cb) {
   $('m-name').select();
   const go = () => {
     editor.name = $('m-name').value.trim() || 'My track';
-    const list = customTracks(); const tr = { id: editor.id || newId(), name: editor.name, env: editor.env, tiles: editor.tiles.map(stripTile) };
-    editor.id = tr.id;
-    const i = list.findIndex(o => o.id === tr.id); if (i >= 0) list[i] = tr; else list.push(tr);
-    closeModal();
-    if (saveCustomTracks(list)) toast('Saved “' + tr.name + '”'); else toast('Your browser blocked saving. Use Share code to keep it.');
+    closeModal(); editorStore(true);
     if (cb) cb();
   };
   $('m-ok').onclick = go; $('m-name').onkeydown = e => { if (e.key === 'Enter') go(); };
   $('m-cancel').onclick = closeModal;
 }
+// The track as it would be saved, to tell whether anything has changed since.
+function editorSnapshot() { return JSON.stringify([editor.name, editor.env, editor.tiles.map(stripTile)]); }
+// Saves the editor's track into your tracks. Saved by itself (auto), a new track gets a
+// name none of them has yet, so a second "My track" doesn't look like the first.
+function editorStore(tell, auto) {
+  const list = customTracks();
+  if (auto && !editor.id) {
+    const names = new Set(list.map(o => o.name)), base = editor.name; let k = 2;
+    while (names.has(editor.name)) editor.name = base + ' ' + k++;
+  }
+  const tr = { id: editor.id || newId(), name: editor.name, env: editor.env, tiles: editor.tiles.map(stripTile) };
+  editor.id = tr.id;
+  const i = list.findIndex(o => o.id === tr.id); if (i >= 0) list[i] = tr; else list.push(tr);
+  const ok = saveCustomTracks(list);
+  if (ok) editor.saved = editorSnapshot();
+  if (tell) toast(ok ? 'Saved “' + tr.name + '”' : 'Your browser blocked saving. Use Share code to keep it.');
+  return ok;
+}
+// Leaving the editor (Exit, or out of a test drive to anywhere but back to it) saves the
+// track by itself if it has changed, so nothing is lost by not pressing Save.
+function editorLeave() {
+  game.editing = false;
+  if (editorSnapshot() !== editor.saved) editorStore(true, true);
+}
+// Closing the app, or switching away from it, mid-edit saves too (quietly: the editor stays open).
+function editorKeep() { if (game.editing && editorSnapshot() !== editor.saved) editorStore(false, true); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) editorKeep(); });
+window.addEventListener('pagehide', editorKeep);
 function editorTest() {
   const tr = editorTrack();
   if (!tr.tiles.some(t => t.type === 'start')) { toast('Place a Start piece first.'); return; }
