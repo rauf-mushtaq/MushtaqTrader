@@ -5107,9 +5107,8 @@ function askBuyCar(id) {
     <p class="empty-note">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h. Pro cars are much quicker than the others, so their times go on a separate <b>Pro leaderboard</b>.</p>
     ${P ? `<p class="empty-note">A one-off purchase${price ? ' of <b>' + escapeHtml(price) + '</b>' : ''}. It’s yours on every device with your Apple account.</p>` : '<p class="empty-note">Pro cars are sold in the MushtaqTrack app for iPhone and iPad, on the App Store.</p>'}
     <p class="modal-err" id="m-buy-err" hidden></p>
-    <div class="row">${P ? `<button class="btn primary" id="m-buy">${price ? 'Buy for ' + escapeHtml(price) : 'Buy'}</button><button class="btn" id="m-restore">Restore purchases</button>` : ''}${id === 'agent' ? '<button class="btn" id="m-pw">Creator password</button>' : ''}<button class="btn" id="m-done">${P ? 'Not now' : 'Close'}</button></div>`);
+    <div class="row">${P ? `<button class="btn primary" id="m-buy">${price ? 'Buy for ' + escapeHtml(price) : 'Buy'}</button><button class="btn" id="m-restore">Restore purchases</button>` : ''}<button class="btn" id="m-done">${P ? 'Not now' : 'Close'}</button></div>`);
   $('m-done').onclick = closeModal;
-  if ($('m-pw')) $('m-pw').onclick = () => askCreatorPassword();
   if (!P) return;
   const err = t => { const e = $('m-buy-err'); if (e) { e.textContent = t; e.hidden = false; } };
   const run = (btn, job) => {
