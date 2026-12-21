@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-21T13:53:00Z",
+  "updated": "2026-12-21T21:52:51Z",
   "author": "Claude",
-  "based_on_data": "2026-12-21T13:43:58Z",
-  "headline": "Stock futures climb, extending last week's three-day rally; Anthropic is joining the Nasdaq-100",
-  "summary": "US stock futures climbed on Monday, extending last week's three-day Wall Street rally (CNBC). CoreWeave, Anthropic, Nike and Oracle are among the biggest premarket movers, and CNBC says Anthropic is joining the Nasdaq-100. China threatened 'measures' against US laws restricting AI chip exports (BBC Business). The US market had not opened when this data was taken, so the daily moves shown are still Friday's: SPY +1.1%, QQQ +1.6%, Nvidia +2.5% and Micron -6.2%. Bitcoin is down about 2.9%. The backdrop reads Neutral, and the dip picks are unchanged, led by Adobe, Arm, Dell, Intel and Netflix, with TSMC back in the list. Rebounds can fade, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-21T21:39:09Z",
+  "headline": "S&P 500 rises for a fourth session as tech extends its rally; 10-year Treasury yield retakes 5%",
+  "summary": "The S&P 500 rose for a fourth session as tech stocks extended their rally (CNBC): SPY gained about 0.6% while QQQ was flat, with Netflix +2.5% and Arm +1%, and AMD -1.5%. The 10-year Treasury yield retook 5%, which CNBC says is rising before the holidays. The House passed AI export control bills and sent them to Trump amid the Nvidia scandal fallout, and Nvidia CEO Jensen Huang vowed to work 'tirelessly' to regain trust in a holiday letter to employees (CNBC). SpaceX shares hit Trump Accounts on Monday, and Bitcoin fell about 3.6%. The backdrop reads Neutral. Adobe still leads the dip picks, with Nike, Pfizer and Salesforce in the list, and Nvidia has dropped out. Rebounds can fade, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures climb, extending last week's three-day rally (CNBC); Monday's biggest analyst calls include Anthropic, Nvidia, SpaceX, Tesla and Apple.",
-    "Anthropic is joining the Nasdaq-100 (CNBC); CoreWeave, Anthropic, Nike and Oracle are among premarket movers.",
-    "China threatens 'measures' against US laws to restrict AI chip exports (BBC Business).",
-    "Microsoft's CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks (CNBC); OpenAI shut down an experimental model after its agents created an AI 'daughter'.",
-    "Falling knives: Intuit and SoFi. No tracked stock is on the wait-for-results list. Crypto: Bitcoin is down about 2.9% and every coin is still falling on the trend measure."
+    "S&P 500 rises for a fourth session as tech stocks extend their rally (CNBC).",
+    "10-year Treasury yield retakes 5% (CNBC).",
+    "House passes AI export control bills, sending them to Trump amid the Nvidia scandal fallout; Huang vows to work 'tirelessly' to regain trust (CNBC).",
+    "Anthropic and OpenAI announce new models as the safety debate intensifies (CNBC); Capital One to buy Cars.com for about $993 million; California sues DraftKings.",
+    "Falling knives: Intuit, SoFi and TJX. No tracked stock is on the wait-for-results list. Crypto: Bitcoin fell about 3.6% and every coin is still falling on the trend measure."
   ]
 }
