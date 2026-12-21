@@ -163,9 +163,6 @@
   .swatches input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; opacity: 0; }
   .swatches input[type="color"].sel { border-color: var(--text); }
   .swatches input[type="color"].sel::-webkit-color-swatch { opacity: 1; }
-  .d-sum { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 13px; margin: 0; }
-  .d-sum dt { color: var(--muted); }
-  .d-sum dd { margin: 0; }
   #adbreak { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; background: linear-gradient(transparent 55%, rgba(5,8,16,0.6));
     padding: max(14px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
   .ad-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
@@ -462,7 +459,7 @@
     <div class="stats" id="g-stats"></div>
     <button class="btn primary" id="g-buy" hidden>Buy</button>
     <div class="field" id="g-paint-field"><label>Paint</label><div class="swatches" id="g-paint"></div></div>
-    <div class="field"><label>Your own car <span class="pro-note">· design it, drive it, win Car of the Month</span></label><div class="car-grid" id="g-own"></div><div class="own-act" id="g-own-act"></div></div>
+    <div class="field"><label>Your own car <span class="pro-note">· design it and drive it</span></label><div class="car-grid" id="g-own"></div><div class="own-act" id="g-own-act"></div></div>
     <div class="field"><label>Pro cars <span class="pro-note">· their own leaderboard</span></label><div class="car-grid" id="g-pro"></div><button class="link" id="g-restore" hidden>Restore purchases</button></div>
     <div class="field"><label>Cars</label><div class="car-grid" id="g-cars"></div></div>
   </div>
@@ -595,7 +592,7 @@ const blocked = new Set((Array.isArray(store.get('mt.blocked', [])) ? store.get(
 const BLOCKED_NAME = 'Blocked player';
 function isBlocked(uid) { return !!uid && blocked.has(uid); }
 // Where players can report a problem or another player.
-const CONTACT = 'rauf@mywebspace.co.uk';
+const CONTACT = 'azeem@mywebspace.co.uk'; // where reports go
 // The game's privacy policy and its community rules and terms (with the Car of
 // the Month rules), on its website. They open in the device's browser.
 const SITE_PAGES = 'https://rauf-mushtaq.github.io/mushtaqtrack/';
@@ -1350,8 +1347,8 @@ const CAR_COLORS = ['factory', '#ff5a36', '#d4121c', '#ffd23f', '#3ee38a', '#2a6
 const settings = Object.assign({ car: 'street', paint: 'factory', theme: 'day', cam: 0, ghost: true, sound: true, carSound: true, music: true, musicVol: 0.8, shadows: true, touch: 'auto' }, store.get('mt.settings', {}));
 // A designed car keeps its own paint (it has its colours in the design).
 function paintFor(spec) { return !spec.design && settings.paint && settings.paint !== 'factory' ? settings.paint : spec.color; }
-// Your own car (from the Car Designer) and the Car of the Month (see "Your own car" below).
-const design = { mine: null, cotm: null };
+// Your own car, from the Car Designer (see "Your own car" below).
+const design = { mine: null };
 let designsReady = false; // (set once the designs are loaded, further down)
 function saveSettings() { store.set('mt.settings', settings); }
 
@@ -4135,7 +4132,7 @@ function goldCount() {
 }
 function carEarned(id) { return owned.has(id) || goldCount() >= (CAR_GOLDS[id] || 0); }
 // A car you can drive: earned, and a Pro car only once it's yours.
-function carUsable(id) { if (id === 'custom') return !!design.mine; if (id === 'cotm') return !!design.cotm; return carAllowed(id) && carEarned(id); }
+function carUsable(id) { if (id === 'custom') return !!design.mine; return carAllowed(id) && carEarned(id); }
 // Count the medals again (after a run) and keep any car just earned; returns the new ones.
 function claimCars() {
   goldCache = null; const fresh = [];
@@ -4270,7 +4267,7 @@ function startTrack(track, fromEditor = false) {
 
 // A Pro track needs a Pro car: race it in one of yours, or go and see them in the garage.
 function askProTrack(tr) {
-  const mine = CARS.filter(c => c.pro && carUsable(c.id)).concat(['custom', 'cotm'].filter(id => carUsable(id) && carById(id).pro).map(carById));
+  const mine = CARS.filter(c => c.pro && carUsable(c.id)).concat(['custom'].filter(id => carUsable(id) && carById(id).pro).map(carById));
   openModal(`<div class="eyebrow">★ Pro track</div><h2>${escapeHtml(tr.name)}</h2>
     <p class="empty-note">Pro tracks are built for the speed of the Pro cars, so only a Pro car can race them.${mine.length ? ' Pick one of yours:' : ''}</p>
     ${mine.length ? `<div class="row">${mine.map(c => `<button class="btn" data-pcar="${c.id}">${escapeHtml(c.title || c.name)}</button>`).join('')}</div>` : ''}
@@ -4607,7 +4604,7 @@ async function initCommunity() {
     community.docs = snap.docs.filter(d => d.exists).map(d => { const b = d.data(); return { author: d.id, tracks: Array.isArray(b.tracks) ? b.tracks.slice(0, MAX_PUBLISHED) : [] }; });
     refreshCommunity();
   }, () => { community.db = null; refreshCommunity(); });
-  watchTimes(db); watchPlayers(db); watchCotm(db);
+  watchTimes(db); watchPlayers(db);
   refreshCommunity(); if (game.state === 'garage') renderGarage();
 }
 function refreshCommunity() { if (game.state === 'menu') renderTrackList(); }
@@ -4682,14 +4679,14 @@ function renderRacingAs() { $('racing-as').hidden = !settings.nick; $('racing-as
 // Ask for a name: on the first visit (it can't be skipped), or to change it.
 // opts.after: just after the first race, with a button to keep the starting name.
 // Playing with other people (your own name, live races and the City with their
-// chat, publishing tracks, Car of the Month) starts by agreeing to the community
+// chat, publishing tracks) starts by agreeing to the community
 // rules, once on each device.
 function rulesAgreed() { return store.get('mt.rules', 0) >= 1; }
 function agreeRules(then) {
   if (rulesAgreed()) { then(); return; }
   const links = [pageLink(RULES_URL, 'Full rules and terms'), pageLink(PRIVACY_URL, 'Privacy policy')].filter(Boolean).join(' · ');
   openModal(`<div class="eyebrow">Before you play with others</div><h2>Community rules</h2>
-    <p class="empty-note">Names, chat, live races, the City, shared tracks and Car of the Month are seen by other players. To use them, you agree to these rules:</p>
+    <p class="empty-note">Names, chat, live races, the City and shared tracks are seen by other players. To use them, you agree to these rules:</p>
     <ul class="rules-list">
       <li>No offensive, hateful, sexual, threatening or bullying names, messages, tracks or car designs.</li>
       <li>No harassing other players, and no cheating.</li>
@@ -4789,7 +4786,7 @@ function boardFor(tr, medals, pro = false) {
   if (!times.on || !medals) return null;
   const key = boardKeyOf(tr, pro), floor = medals.author * (pro ? 0.3 : 0.4);
   // (A designed car can be on either board, by its top speed: the board it was posted to decides.)
-  const fair = r => r.c === 'custom' || r.c === 'cotm' || !!carById(r.c).pro === pro;
+  const fair = r => r.c === 'custom' || !!carById(r.c).pro === pro;
   let rows = (times.boards.get(key) || []).filter(r => r.t >= floor && r.t < 3600000 && fair(r));
   const p = times.pending.get(key);
   if (p && community.me) { rows = rows.filter(r => r.uid !== community.me); rows.push({ uid: community.me, ...p }); rows.sort((x, y) => x.t - y.t || x.a - y.a); }
@@ -5049,7 +5046,7 @@ function carsChanged() {
   if (times.on) refreshTimes();
 }
 // A Pro car is yours once bought.
-function carAllowed(id) { return id === 'custom' || id === 'cotm' || !carById(id).pro || shop.owned.has(id); } // (a designed car's speed is held down instead: see designSpec)
+function carAllowed(id) { return id === 'custom' || !carById(id).pro || shop.owned.has(id); } // (a designed car's speed is held down instead: see designSpec)
 
 // ============================================================================
 // The Pro cars are one-off purchases in the iPhone and iPad app (Apple's in-app
@@ -6067,13 +6064,9 @@ $('g-paint').addEventListener('click', e => { const b = e.target.closest('[data-
 $('g-done').onclick = () => { setState('menu'); loadDemo(); };
 
 // ============================================================================
-// Your own car: the Car Designer, the ad that opens it, and Car of the Month.
-// A design is kept on this device (mt.design) and drives with the handling of
-// one of the five free cars, so its times go on the ordinary leaderboard. Each
-// month a player can send one design in for Car of the Month (Firestore:
-// cotm/<month>/entries/<their id>, which only the owner can read). The owner
-// looks through them in the designer and picks one (cotm/winner): it shows in
-// everyone's garage, for anyone to drive, with its designer's name on it.
+// Your own car: the Car Designer and the ad that opens it. A design is kept on
+// this device (mt.design) and drives with the handling of one of the five free
+// cars, so its times go on the ordinary leaderboard.
 // ============================================================================
 const DESIGN_STARTERS = ['street', 'kart', 'roadster', 'rally', 'muscle'];
 const DESIGN_DEFAULT = Object.freeze({ v: 1, name: 'My car', body: 'coupe', len: 0.5, wid: 0.5, roof: 0.5, ride: 0.35, nose: 0.4, cab: 0.5, wheel: 0.4, rim: 'spoke5', wing: 'lip', lights: 'slim', scoop: false, pipes: false, rlights: false, skirts: false, stripe: 'center', num: '', paint: '#3fa7ff', accent: '#f4f4f4', roofc: '', rimc: '#c9ced6', glow: '', base: 'street', speed: 0 });
@@ -6124,13 +6117,13 @@ function designHandling(b, v) {
 }
 // A design as a car: the handling of its free car (sped up to its top speed),
 // the size and look of its own. Your own design is held under PRO_SPEED without
-// the Pro Engine; others' (any) and the Car of the Month go at the speed they were made.
+// the Pro Engine; others' (any) go at the speed they were made.
 function designSpec(d, id, any) {
   const base = carById(d.base), S = designShape(d);
   let kmh = designKmh(d); if (id === 'custom' && !any && kmh >= PRO_SPEED && !proEngine()) kmh = PRO_SPEED - 1;
   return Object.assign({}, base, designHandling(base, kmh / KMH), {
     id, model: 'custom', design: d, pro: kmh >= PRO_SPEED, theme: undefined, themeCredit: undefined,
-    name: id === 'cotm' ? 'Car of the Month' : 'Custom car', title: d.name, cls: DESIGN_BODIES[d.body].name + ' · ' + base.name + ' handling' + (kmh !== Math.round(base.vmax * KMH) ? ', tuned' : ''),
+    name: 'Custom car', title: d.name, cls: DESIGN_BODIES[d.body].name + ' · ' + base.name + ' handling' + (kmh !== Math.round(base.vmax * KMH) ? ', tuned' : ''),
     color: d.paint, accent: d.accent, height: Math.round(S.height * 100) / 100, comY: Math.round((0.32 * S.height + 0.26) * 100) / 100,
   });
 }
@@ -6138,18 +6131,11 @@ let genericSpec = null; // how another player's own car looks where their design
 function genericDesignSpec() { return genericSpec || (genericSpec = designSpec(normDesign(null), 'custom')); }
 function registerDesigns() {
   CAR_BY_ID.custom = designSpec(design.mine || normDesign(null), 'custom');
-  CAR_BY_ID.cotm = designSpec(design.cotm ? design.cotm.design : normDesign(null), 'cotm');
-  if (design.cotm) CAR_BY_ID.cotm.cls = 'Car of the Month · designed by ' + design.cotm.nick;
   game.ghostCar = null; // rebuilt for the next race
 }
-function cleanCotm(x) {
-  if (!x || typeof x !== 'object' || !x.design || typeof x.uid !== 'string') return null;
-  return { month: typeof x.month === 'string' && /^\d{4}-\d\d$/.test(x.month) ? x.month : '', uid: x.uid.slice(0, 128), nick: maskRude(cleanText(String(x.nick || ''), 24)) || 'Player', design: normDesign(x.design), at: +x.at || 0 };
-}
 design.mine = store.get('mt.design', null) ? normDesign(store.get('mt.design', null)) : null;
-design.cotm = cleanCotm(store.get('mt.cotm', null));
 registerDesigns(); designsReady = true;
-if ((settings.car === 'custom' || settings.car === 'cotm') && !carUsable(settings.car)) { settings.car = 'street'; saveSettings(); }
+if (!CAR_BY_ID[settings.car] || (settings.car === 'custom' && !carUsable('custom'))) { settings.car = 'street'; saveSettings(); }
 // The Pro Engine bought or refunded: your design's top speed can change.
 function designsChanged() {
   if (!designsReady) return;
@@ -6157,27 +6143,21 @@ function designsChanged() {
   const racing = game.state === 'race' || game.state === 'paused' || game.state === 'finished';
   if (game.car && settings.car === 'custom' && !racing && carById('custom').vmax !== was) { game.car.setSpec(carById('custom'), paintFor(carById('custom'))); if (game.state === 'garage') showroomCar(); }
 }
-const monthKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 7); // in UTC, the same for everyone
-function monthBefore(k) { const [y, m] = k.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); }
-function monthName(k) { const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
 
-// The garage's "Your own car": the Car of the Month, your design (or a card to make one) and what you can do with it.
+// The garage's "Your own car": your design (or a card to make one) and what you can do with it.
 function renderOwnCars(c) {
   const card = (id, title, sub) => { const car = carById(id), s2 = carStats(car);
     return `<button class="car-card${c.id === id ? ' sel' : ''}${car.pro ? ' pro' : ''}" data-car="${id}"><span class="nm"><span class="chip" style="background:${car.color}"></span>${escapeHtml(title)}</span><span class="cl">${escapeHtml(sub)} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
     <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; };
   const out = [];
-  if (design.cotm) out.push(card('cotm', '🏆 ' + design.cotm.design.name, 'Car of the Month · by ' + design.cotm.nick));
   if (design.mine) out.push(card('custom', (carById('custom').pro ? '★ ' : '') + design.mine.name, 'Your design'));
   else out.push(`<button class="car-card design-new" data-design="new"><span class="nm">＋ Design your own car</span><span class="cl">${designerUnlocked() ? 'The Car Designer is open to you' : 'Watch an ad to open the Car Designer'}</span></button>`);
   $('g-own').innerHTML = out.join('');
-  const sent = store.get('mt.cotmSent', null), entered = sent && sent.month === monthKey(), online = !!(community.db && community.me);
-  $('g-own-act').innerHTML = (design.mine ? '<button class="btn" data-own="edit">Edit design</button>' + (online ? `<button class="btn" data-own="enter">${entered ? 'Entered for Car of the Month ✓' : 'Enter Car of the Month'}</button>` : '') : '') +
-    (community.owner && community.db ? '<button class="btn" data-own="review">Review entries</button>' : '');
+  $('g-own-act').innerHTML = design.mine ? '<button class="btn" data-own="edit">Edit design</button>' : '';
 }
 $('g-own-act').addEventListener('click', e => {
   const b = e.target.closest('[data-own]'); if (!b) return; const a = b.dataset.own;
-  if (a === 'edit') askDesigner(); else if (a === 'enter') askCotmEnter(); else if (a === 'review') openReview();
+  if (a === 'edit') askDesigner();
 });
 
 // ---- The ad that opens the designer ----------------------------------------
@@ -6188,12 +6168,13 @@ $('g-own-act').addEventListener('click', e => {
 // Report ad sends a report like the player Report button. One ad opens the
 // designer for half an hour.
 const AD_SECONDS = 60, DESIGN_UNLOCK_MS = 30 * 60000;
+let lastAd = null; // the last ad shown, for Report an ad in Settings
 function adsPlugin() { const C = window.Capacitor; return (C && C.Plugins && C.Plugins.MTAds) || null; }
 function designerUnlocked() { return Date.now() < (+store.get('mt.designUntil', 0) || 0); }
 async function watchAd() {
   const P = adsPlugin();
   if (P) {
-    try { const r = await P.show(); if (r && r.status === 'rewarded') return true; if (r && r.status === 'closed') return false; }
+    try { const r = await P.show(); if (r && (r.status === 'rewarded' || r.status === 'closed')) lastAd = { id: 'network', name: 'An ad from the ad network' }; if (r && r.status === 'rewarded') return true; if (r && r.status === 'closed') return false; }
     catch (e) { /* no ad to show: the game's own one instead */ }
   }
   return houseAd();
@@ -6210,7 +6191,7 @@ function houseAd() {
     const tick = () => {
       const now = performance.now(); if (!document.hidden && !held) shown += Math.min(1000, now - last); last = now; // it only counts while it's on screen
       const i = Math.min(cars.length - 1, Math.floor(shown / per));
-      if (i !== idx) { idx = i; const c = cars[i]; game.car.setSpec(c, c.color); showroomCar(); $('ad-name').textContent = c.name; $('ad-line').textContent = c.cls + ' · ' + Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h'; }
+      if (i !== idx) { idx = i; const c = cars[i]; lastAd = c; game.car.setSpec(c, c.color); showroomCar(); $('ad-name').textContent = c.name; $('ad-line').textContent = c.cls + ' · ' + Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h'; }
       const left = Math.max(0, AD_SECONDS - shown / 1000);
       $('ad-left').textContent = left > 0 ? 'Reward in ' + Math.ceil(left) + ' s' : 'Reward earned';
       $('ad-prog').style.width = (100 * (1 - left / AD_SECONDS)).toFixed(1) + '%';
@@ -6223,16 +6204,16 @@ function houseAd() {
     tick(); timer = setInterval(tick, 200);
   });
 }
-// Report ad: the ad waits while this is open.
-function reportAd(car, back) {
+// Report ad: on the ad (which waits while this is open), or from Settings.
+function reportAd(car, back, onAd = true) {
   const reasons = [['age', 'Not right for my age'], ['offensive', 'Offensive'], ['misleading', 'Misleading'], ['other', 'Something else']];
-  openModal(`<div class="eyebrow">Advertisement</div><h2>Report this ad</h2>
-    <p class="mp-sub">${escapeHtml(car ? car.name : '')}</p>
+  openModal(`<div class="eyebrow">Advertisement</div><h2>Report ${onAd ? 'this ad' : 'an ad'}</h2>
+    <p class="mp-sub">${car ? escapeHtml((onAd ? '' : 'The last ad you saw: ') + car.name) : ''}</p>
     <div class="field"><label for="m-why">Report for</label><select id="m-why">${reasons.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
     <div class="field"><label for="m-note">What’s wrong (optional)</label><input id="m-note" maxlength="200" autocomplete="off"></div>
     <p class="lb-note m-err" id="m-err" hidden></p>
-    <div class="row"><button class="btn primary" id="m-report">Send report</button><button class="btn" id="m-cancel">Back to the ad</button></div>
-    <p class="lb-note">The ad waits while you’re here. Reports go to the game’s developer, or email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`, { locked: true });
+    <div class="row"><button class="btn primary" id="m-report">Send report</button><button class="btn" id="m-cancel">${onAd ? 'Back to the ad' : 'Cancel'}</button></div>
+    <p class="lb-note">${onAd ? 'The ad waits while you’re here. ' : car ? '' : 'Say which ad it was in the note. '}Reports go to the game’s developer, or email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`, { locked: true });
   $('m-report').focus();
   const done = () => { closeModal(); back(); };
   $('m-cancel').onclick = done;
@@ -6249,7 +6230,7 @@ function askDesigner() {
   if (designerUnlocked()) { openDesigner(); return; }
   const P = adsPlugin(); if (P && P.prepare) P.prepare().catch(() => {}); // so the ad is ready by the time they tap
   openModal(`<div class="eyebrow">Car Designer</div><h2>Design your own car</h2>
-    <p class="empty-note">Build a car just how you like it: its shape, paint, wheels, wing and handling. Drive it anywhere, and enter it for <b>Car of the Month</b>: each month one player’s car is picked for everyone to drive, with their name on it.</p>
+    <p class="empty-note">Build a car just how you like it: its shape, paint, wheels, wing and handling. Then drive it on any track.</p>
     <p class="empty-note">${P ? 'Watch an ad' : 'Watch a 1-minute ad'} to open the designer. It then stays open to you for ${DESIGN_UNLOCK_MS / 60000} minutes.</p>
     <div class="row"><button class="btn primary" id="m-ad">Watch the ad</button><button class="btn" id="m-done">Not now</button></div>`);
   $('m-done').onclick = closeModal;
@@ -6261,12 +6242,11 @@ function askDesigner() {
 }
 
 // ---- The Car Designer -------------------------------------------------------
-// Your car is built in the showroom as you change it; Save keeps it. The owner
-// uses the same screen to look through the Car of the Month entries.
-const designer = { draft: null, tab: 'shape', review: null, timer: 0 };
+// Your car is built in the showroom as you change it; Save keeps it.
+const designer = { draft: null, tab: 'shape', timer: 0 };
 function openDesigner() {
   if (game.preview) endPreview();
-  designer.draft = normDesign(design.mine); designer.review = null; designer.tab = 'shape';
+  designer.draft = normDesign(design.mine); designer.tab = 'shape';
   if (!design.mine) designer.draft.paint = DESIGN_COLORS[Math.floor(Math.random() * 16)];
   setState('designer'); designerApply(true); renderDesigner(); $('d-body').parentElement.scrollTop = 0;
 }
@@ -6277,7 +6257,7 @@ function designerApply(now) {
 }
 function designerClose() {
   if (game.state !== 'designer') return;
-  clearTimeout(designer.timer); designer.timer = 0; designer.draft = null; designer.review = null;
+  clearTimeout(designer.timer); designer.timer = 0; designer.draft = null;
   setState('garage'); game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); showroomCar(); renderGarage();
 }
 function designerSave() {
@@ -6354,33 +6334,25 @@ function askProEngine(save) {
     else err(shop.owned.size ? 'Purchases restored. The Pro Engine wasn’t one of them.' : 'There’s nothing to restore on this Apple account.');
   });
 }
-function reviewHtml(e) {
-  const d = e.design, label = (list, v) => (list.find(o => o[0] === v) || ['', v])[1];
-  const rows = [['Body', DESIGN_BODIES[d.body].name], ['Handling', carById(d.base).name], ['Top speed', designKmh(d) + ' km/h' + (designKmh(d) >= PRO_SPEED ? ' · ★ Pro' : '')], ['Wheels', label(DESIGN_CHOICES.rim, d.rim)], ['Wing', label(DESIGN_CHOICES.wing, d.wing)], ['Lights', label(DESIGN_CHOICES.lights, d.lights)],
-    ['Stripes', label(DESIGN_CHOICES.stripe, d.stripe)], ['Extras', DESIGN_EXTRAS.filter(([k]) => d[k]).map(o => o[1]).join(', ') || 'None'], ['Number', d.num || 'None'], ['Sent', e.at ? new Date(e.at).toLocaleString() : '–']];
-  return `<p class="empty-note">This entry is in the showroom. Pick it and everyone can drive it from their garage, with ${escapeHtml(e.nick)}’s name on it, until you pick another.</p><dl class="d-sum">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>`;
-}
 function renderDesigner() {
-  const d = designer.draft, R = designer.review, e = R && R.list[R.i]; if (!d) return;
-  const isWinner = e && design.cotm && design.cotm.uid === e.uid && design.cotm.month === e.month;
-  $('d-eyebrow').textContent = R ? `Car of the Month · entry ${R.i + 1} of ${R.list.length}` : 'Car Designer';
+  const d = designer.draft; if (!d) return;
+  $('d-eyebrow').textContent = 'Car Designer';
   $('d-title').textContent = cleanText(d.name, 18) || 'My car';
-  $('d-sub').textContent = R ? `by ${e.nick} · ${monthName(e.month)}${isWinner ? ' · the Car of the Month now' : ''}` : DESIGN_BODIES[d.body].name + ' · ' + carById(d.base).name + ' handling';
-  $('d-save').textContent = R ? 'Pick this car' : 'Save'; $('d-save').hidden = !!isWinner;
-  $('d-tabs').innerHTML = R ? '' : DESIGN_TABS.map(([k, t]) => `<button role="tab" class="${designer.tab === k ? 'sel' : ''}" aria-selected="${designer.tab === k}" data-tab="${k}">${t}</button>`).join('');
-  $('d-body').innerHTML = R ? reviewHtml(e) : designTabHtml(designer.tab, d);
-  $('d-foot').innerHTML = R ? (R.list.length > 1 ? '<button class="btn" data-act="prev">Previous</button><button class="btn" data-act="next">Next</button>' : '') + (design.cotm ? '<button class="btn" data-act="clear">Remove the Car of the Month</button>' : '') + '<button class="btn" data-act="close">Close</button>'
-    : '<button class="btn" data-act="random">Surprise me</button><button class="btn" data-act="close">Cancel</button>';
+  $('d-sub').textContent = DESIGN_BODIES[d.body].name + ' · ' + carById(d.base).name + ' handling';
+  $('d-save').textContent = 'Save'; $('d-save').hidden = false;
+  $('d-tabs').innerHTML = DESIGN_TABS.map(([k, t]) => `<button role="tab" class="${designer.tab === k ? 'sel' : ''}" aria-selected="${designer.tab === k}" data-tab="${k}">${t}</button>`).join('');
+  $('d-body').innerHTML = designTabHtml(designer.tab, d);
+  $('d-foot').innerHTML = '<button class="btn" data-act="random">Surprise me</button><button class="btn" data-act="close">Cancel</button>';
 }
 $('d-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; designer.tab = b.dataset.tab; renderDesigner(); });
 $('d-body').addEventListener('click', e => {
   if (e.target.closest('[data-engine]')) { askProEngine(false); return; }
-  const b = e.target.closest('button[data-k]'), d = designer.draft; if (!b || !d || designer.review) return;
+  const b = e.target.closest('button[data-k]'), d = designer.draft; if (!b || !d) return;
   const k = b.dataset.k, v = b.dataset.v; d[k] = v === 'toggle' ? !d[k] : v;
   renderDesigner(); designerApply(true); blip(560, 0.04);
 });
 $('d-body').addEventListener('input', e => {
-  const t = e.target, d = designer.draft; if (!d || designer.review) return;
+  const t = e.target, d = designer.draft; if (!d) return;
   if (t.id === 'd-name') { d.name = t.value; $('d-title').textContent = cleanText(t.value, 18) || 'My car'; return; }
   if (t.id === 'd-num') { t.value = t.value.replace(/\D/g, '').slice(0, 2); d.num = t.value; designerApply(); return; }
   const k = t.dataset.k; if (!k) return;
@@ -6390,87 +6362,11 @@ $('d-body').addEventListener('input', e => {
   designerApply();
 });
 $('d-foot').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, R = designer.review;
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'close') designerClose();
   else if (a === 'random') { designer.draft = randomDesign(designer.draft); renderDesigner(); designerApply(true); }
-  else if (a === 'prev' || a === 'next') { R.i = (R.i + (a === 'next' ? 1 : -1) + R.list.length) % R.list.length; designer.draft = R.list[R.i].design; renderDesigner(); designerApply(true); }
-  else if (a === 'clear') askClearCotm();
 });
-$('d-save').onclick = () => designer.review ? askPickCotm() : designerSave();
-
-// ---- Car of the Month -------------------------------------------------------
-function askCotmEnter() {
-  const d = design.mine; if (!d || !community.db || !community.me) return;
-  if (!rulesAgreed()) { agreeRules(askCotmEnter); return; }
-  const month = monthKey(), sent = store.get('mt.cotmSent', null), again = sent && sent.month === month;
-  openModal(`<div class="eyebrow">Car of the Month · ${escapeHtml(monthName(month))}</div><h2>Enter ${escapeHtml(d.name)}?</h2>
-    <p class="empty-note">Each month one player’s car is picked to be the <b>Car of the Month</b>. Everyone can drive it from their garage, with its designer’s name on it, until the next one is picked.</p>
-    <p class="empty-note">The rules: it’s free to enter, one car per player each month, and the car has to follow the community rules. The game’s developer picks the car they like best (it isn’t drawn at random), and there’s no prize other than the car being shown in the game. Apple is not a sponsor of Car of the Month and is not involved in it in any way.${pageLink(RULES_URL + '#car-of-the-month', 'Full rules') ? ' ' + pageLink(RULES_URL + '#car-of-the-month', 'Full rules') : ''}</p>
-    <p class="empty-note">${again ? `You’ve entered ${escapeHtml(sent.name || 'a car')} this month. Sending this one replaces it.` : 'You can enter one car a month (sending another one later replaces it).'} It goes with your name, <b>${escapeHtml(settings.nick || 'Player')}</b>.</p>
-    <p class="modal-err" id="m-err" hidden></p>
-    <div class="row"><button class="btn primary" id="m-send">Send it</button><button class="btn" id="m-done">Not now</button></div>`);
-  $('m-done').onclick = closeModal;
-  $('m-send').onclick = async () => {
-    const b = $('m-send'); b.disabled = true; b.textContent = 'Sending…';
-    try {
-      await community.db.doc(`cotm/${month}/entries/${community.me}`).set({ v: 1, design: d, nick: settings.nick || 'Player', at: Date.now() });
-      store.set('mt.cotmSent', { month, name: d.name }); closeModal(); toast(d.name + ' is entered for Car of the Month'); blip(660, 0.08); if (game.state === 'garage') renderGarage();
-    } catch (er) {
-      const m = $('m-err'); if (m) { m.textContent = er && er.code === 'invalid_argument' ? 'Car of the Month isn’t open yet. Try again soon.' : 'That didn’t send. Check your connection and try again.'; m.hidden = false; }
-      b.disabled = false; b.textContent = 'Send it';
-    }
-  };
-}
-// The owner: this month's and last month's entries, newest first, one at a time in the designer.
-async function openReview() {
-  if (!community.db || !community.owner) return;
-  const cur = monthKey(), list = []; toast('Loading the entries…');
-  try {
-    for (const month of [cur, monthBefore(cur)]) {
-      const snap = await community.db.collection(`cotm/${month}/entries`).get();
-      for (const doc of snap.docs) { const x = doc.data(); if (x && x.design && !isBlocked(doc.id)) list.push({ uid: doc.id, month, nick: maskRude(cleanText(String(x.nick || ''), 24)) || 'Player', design: normDesign(x.design), at: +x.at || 0 }); }
-    }
-  } catch (e) { toast('The entries didn’t load. Check your connection and try again.'); return; }
-  if (!list.length) { toast('No entries yet, this month or last'); return; }
-  list.sort((a, b) => b.at - a.at);
-  if (game.preview) endPreview();
-  designer.review = { list, i: 0 }; designer.draft = list[0].design;
-  setState('designer'); designerApply(true); renderDesigner();
-}
-function askPickCotm() {
-  const R = designer.review, e = R && R.list[R.i]; if (!e) return;
-  openModal(`<div class="eyebrow">Car of the Month</div><h2>Pick ${escapeHtml(e.design.name)}?</h2>
-    <p class="empty-note">By ${escapeHtml(e.nick)}. Everyone can drive it from their garage, with ${escapeHtml(e.nick)}’s name on it${design.cotm ? `, in place of ${escapeHtml(design.cotm.design.name)}` : ''}.</p>
-    <p class="modal-err" id="m-err" hidden></p>
-    <div class="row"><button class="btn primary" id="m-pick">Make it Car of the Month</button><button class="btn" id="m-done">Cancel</button></div>`);
-  $('m-done').onclick = closeModal;
-  $('m-pick').onclick = async () => {
-    const b = $('m-pick'); b.disabled = true; const w = { v: 1, month: e.month, uid: e.uid, nick: e.nick, design: e.design, at: Date.now() };
-    try { await community.db.doc('cotm/winner').set(w); setCotm(w); closeModal(); toast(e.design.name + ' is the Car of the Month'); renderDesigner(); }
-    catch (er) { const m = $('m-err'); if (m) { m.textContent = 'That didn’t save. Check your connection and try again.'; m.hidden = false; } b.disabled = false; }
-  };
-}
-function askClearCotm() {
-  if (!design.cotm) return;
-  openModal(`<div class="eyebrow">Car of the Month</div><h2>Remove ${escapeHtml(design.cotm.design.name)}?</h2>
-    <p class="empty-note">It goes from everyone’s garage, and there’s no Car of the Month until you pick another.</p>
-    <div class="row"><button class="btn primary" id="m-clear">Remove it</button><button class="btn" id="m-done">Cancel</button></div>`);
-  $('m-done').onclick = closeModal;
-  $('m-clear').onclick = async () => { try { await community.db.doc('cotm/winner').delete(); setCotm(null); closeModal(); renderDesigner(); } catch (e) { toast('That didn’t save. Try again.'); } };
-}
-// Everyone: the current Car of the Month, kept on the device too so it's there straight away next time.
-function watchCotm(db) { db.doc('cotm/winner').onSnapshot(s => setCotm(s.exists ? s.data() : null), () => {}); }
-function setCotm(x) {
-  const c = cleanCotm(x); if (JSON.stringify(c) === JSON.stringify(design.cotm)) return;
-  design.cotm = c; store.set('mt.cotm', c); registerDesigns();
-  const racing = game.state === 'race' || game.state === 'paused' || game.state === 'finished';
-  if (settings.car === 'cotm' && !racing && game.car) {
-    if (c) selectCar('cotm'); else { selectCar('street'); toast('There’s no Car of the Month just now, so you’re in the Street GT'); }
-    if (game.state === 'garage') showroomCar();
-  }
-  if (c && c.uid === community.me && store.get('mt.cotmWon', '') !== c.month + '/' + c.at) { store.set('mt.cotmWon', c.month + '/' + c.at); flash('Car of the Month!', 'var(--gold)'); toast('Your ' + c.design.name + ' is the Car of the Month! Everyone can drive it now.'); }
-  if (game.state === 'garage') renderGarage();
-}
+$('d-save').onclick = designerSave;
 
 function showFinish(time, prevPB, isPB, board, extra = []) {
   $('fin-track').textContent = world.track.name;
@@ -6683,7 +6579,7 @@ function setBlocked(uid, on) {
   if (game.state === 'online') mpRender();
 }
 // Delete everything this player has in the shared lists: their name, times and
-// ghosts, published tracks and Car of the Month entries. (Times kept on this device stay.)
+// ghosts and published tracks. (Times kept on this device stay.)
 async function deleteOnlineData() {
   const db = community.db, me = community.me; if (!db || !me) return false;
   try {
@@ -6691,8 +6587,6 @@ async function deleteOnlineData() {
     const t = await db.doc('times/' + me).get(), best = (t.exists && t.data().best) || {};
     for (const k of Object.keys(best)) if (best[k] && best[k].g) await ghostRef(me, k).delete();
     await Promise.all(['times/', 'players/', 'community/'].map(p => db.doc(p + me).delete()));
-    const m = monthKey(); await Promise.all([m, monthBefore(m)].map(k => db.doc(`cotm/${k}/entries/${me}`).delete().catch(() => {})));
-    store.del('mt.cotmSent');
     times.pending.clear(); players.sent = settings.nick; // don't put the name straight back
     return true;
   } catch (e) { return false; }
@@ -6757,7 +6651,7 @@ function showSettings() {
     <label class="toggle"><span>Shadows (turn off on slow devices)</span><input type="checkbox" id="m-shadows"></label>
     ${community.db && community.me && community.canWrite !== false ? `<div class="toggle"><span>Your name, times, ghosts and tracks online</span><button class="btn" id="m-delonline">Delete</button></div>` : ''}
     ${blocked.size ? `<div class="toggle"><span>${blocked.size} blocked player${blocked.size > 1 ? 's' : ''}</span><button class="btn" id="m-unblock">Unblock all</button></div>` : ''}
-    ${window.MT_PORTAL ? '' : `<p class="empty-note">${pageLink(PRIVACY_URL, 'Privacy policy')} · ${pageLink(RULES_URL, 'Community rules and terms')} · <a href="mailto:${CONTACT}">Contact</a></p>`}
+    ${window.MT_PORTAL ? '' : `<p class="empty-note">${pageLink(PRIVACY_URL, 'Privacy policy')} · ${pageLink(RULES_URL, 'Community rules and terms')} · <a href="mailto:${CONTACT}">Report a problem</a> · <button class="link" id="m-repad">Report an ad</button></p>`}
     <div class="row"><button class="btn primary" id="m-done">Done</button><button class="btn" id="m-reset">Reset all times</button></div>`);
   $('m-theme').value = settings.theme; $('m-cam').value = settings.cam; $('m-touch').value = settings.touch;
   $('m-name').value = settings.nick || '';
@@ -6780,6 +6674,7 @@ function showSettings() {
   $('m-musicvol').oninput = e => { settings.musicVol = e.target.value / 100; saveSettings(); if (audio.ctx) audio.musicBus.gain.setTargetAtTime(settings.musicVol, audio.ctx.currentTime, 0.05); };
   $('m-shadows').onchange = e => { settings.shadows = e.target.checked; saveSettings(); applyTheme(); };
   $('m-done').onclick = () => { closeModal(); if (game.state === 'paused') $('pause').hidden = false; };
+  if ($('m-repad')) $('m-repad').onclick = () => reportAd(lastAd, () => { if (game.state === 'paused') $('pause').hidden = false; }, false);
   if ($('m-delonline')) $('m-delonline').onclick = () => confirmModal('Delete your name, leaderboard times, ghosts and published tracks from the online boards? Your times on this device stay.', 'Delete', async () => {
     toast('Deleting…'); toast(await deleteOnlineData() ? 'Your online data is deleted. New times you set are posted again.' : 'Could not delete everything. Try again, or email ' + CONTACT + '.');
   });
@@ -7372,7 +7267,7 @@ $('btn-install').onclick = async () => {
   $('m-done').onclick = closeModal;
 };
 // Debug/test hooks.
-window.__mt = { Ammo: () => A, routeSpeeds, phys, game, world, nearestOnCentreline, surfaceAt, OFFICIAL, selectCar, events, CARS, TYPES, generateSeq, randomTrack, dailyTrack, turtle, occupied, openGarage, computeRoute, medalTimes, demoInput, physicsTick, loadTrack, spawnPoint, PHYS_DT, setState, startTrack, encodeTrack, decodeTrack, onFinish, boardKey, packGhost, unpackGhost, mp, renderer, scenery, editor, CITY, CITY_COURSES, cityJoin, tilePoint, openEditor, editorTrack, goToCourse, showCourses, cpu, rallyCpu, rallyNow, cityCpuCount, buildCarModel, footprint, design, designSpec, normDesign, randomDesign, openDesigner, setCotm, CAR_BY_ID };
+window.__mt = { Ammo: () => A, routeSpeeds, phys, game, world, nearestOnCentreline, surfaceAt, OFFICIAL, selectCar, events, CARS, TYPES, generateSeq, randomTrack, dailyTrack, turtle, occupied, openGarage, computeRoute, medalTimes, demoInput, physicsTick, loadTrack, spawnPoint, PHYS_DT, setState, startTrack, encodeTrack, decodeTrack, onFinish, boardKey, packGhost, unpackGhost, mp, renderer, scenery, editor, CITY, CITY_COURSES, cityJoin, tilePoint, openEditor, editorTrack, goToCourse, showCourses, cpu, rallyCpu, rallyNow, cityCpuCount, buildCarModel, footprint, design, designSpec, normDesign, randomDesign, openDesigner, CAR_BY_ID };
 // Ammo() returns a "thenable" module: wait for it with .then (awaiting it never settles).
 // Its memory can't grow once it starts, so it gets 128 MB (64 by default) for the
 // City and the biggest community tracks.
