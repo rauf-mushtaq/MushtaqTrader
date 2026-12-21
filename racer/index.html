@@ -4148,6 +4148,9 @@ function nextCar() {
 
 // The daily streak: days in a row you've finished the daily track. Streaks of
 // 3, 7 and 30 days unlock paints, which stay yours when a streak ends.
+// Paints unlocked by watching an ad (one each), kept for good.
+const AD_PAINTS = [{ col: '#39ff14', name: 'Neon green' }, { col: '#9ff2cf', name: 'Mint' }, { col: '#5b2a86', name: 'Royal purple' }, { col: '#00c2b8', name: 'Lagoon' }, { col: '#7a1f3d', name: 'Wine' }, { col: '#e8e0c8', name: 'Pearl' }];
+const adPaints = new Set((Array.isArray(store.get('mt.adPaints', [])) ? store.get('mt.adPaints', []) : []).filter(c => AD_PAINTS.some(p => p.col === c)));
 const STREAK_PAINTS = [{ days: 3, col: '#ff6a13', name: 'Flame' }, { days: 7, col: '#7fe3ff', name: 'Ice' }, { days: 30, col: '#c9962a', name: 'Gold leaf' }];
 const streak = Object.assign({ last: '', n: 0, best: 0, paints: [] }, store.get('mt.streak', {}));
 function dayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -4254,6 +4257,7 @@ function respawn() {
 }
 
 function startTrack(track, fromEditor = false) {
+  if (trial.id) { const k = track.id || track; if (trial.track && trial.track !== k) endTrial(); else if (settings.car === trial.id) trial.track = k; }
   if (track.pro && !carById(settings.car).pro) { askProTrack(track); return; }
   if (!world.track || world.track !== track) loadTrack(track);
   const r = world.route;
@@ -4548,6 +4552,7 @@ function setState(s) {
   if (game.preview && s !== 'garage') endPreview();
   if (game.editing && !['editor', 'race', 'paused', 'finished'].includes(s)) editorLeave(); // (a test drive is still in the editor)
   game.state = s;
+  if (trial.track && (s === 'menu' || s === 'garage' || s === 'editor')) endTrial(); // the tried car's race is over
   $('menu').hidden = s !== 'menu';
   $('hud').hidden = !(s === 'race' || s === 'paused' || s === 'finished');
   $('pause').hidden = s !== 'paused';
@@ -5046,7 +5051,7 @@ function carsChanged() {
   if (times.on) refreshTimes();
 }
 // A Pro car is yours once bought.
-function carAllowed(id) { return id === 'custom' || !carById(id).pro || shop.owned.has(id); } // (a designed car's speed is held down instead: see designSpec)
+function carAllowed(id) { return id === 'custom' || !carById(id).pro || shop.owned.has(id) || trial.id === id; } // (a designed car's speed is held down instead: see designSpec)
 
 // ============================================================================
 // The Pro cars are one-off purchases in the iPhone and iPad app (Apple's in-app
@@ -5061,6 +5066,14 @@ const SHOP_ITEMS = [...PRO_CARS, 'engine'];
 const productOf = id => id === 'engine' ? 'mushtaqtrack.design.proengine' : 'mushtaqtrack.car.' + id, carOfProduct = p => SHOP_ITEMS.find(id => productOf(id) === p);
 function shopPlugin() { const C = window.Capacitor; return (C && C.Plugins && C.Plugins.MTStore) || null; }
 // (Only the app keeps a list of what's bought: a browser can't buy.)
+// A Pro car tried for one race after an ad (kept in memory only): it's yours on
+// the next track you start, and goes when you leave that track.
+const trial = { id: null, track: null };
+function endTrial() {
+  const id = trial.id; if (!id) return; trial.id = trial.track = null;
+  if (settings.car === id && !carUsable(id)) { selectCar('street'); toast('That was your race in the ' + carById(id).name + '. Buy it in the garage to keep it.'); }
+  if (game.state === 'garage') renderGarage();
+}
 const shop = { owned: new Set(shopPlugin() ? (store.get('mt.pro', null) || []).filter(id => SHOP_ITEMS.includes(id)) : []), prices: {}, busy: false };
 // Take Apple's list of what this account owns as the truth.
 function shopOwned(ids) {
@@ -5081,9 +5094,17 @@ function askBuyCar(id) {
   openModal(`<div class="eyebrow">Pro car</div><h2>${escapeHtml(c.name)}</h2>
     <p class="empty-note">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h. Pro cars are much quicker than the others, so their times go on a separate <b>Pro leaderboard</b>.</p>
     ${P ? `<p class="empty-note">A one-off purchase${price ? ' of <b>' + escapeHtml(price) + '</b>' : ''}. It’s yours on every device with your Apple account.</p>` : '<p class="empty-note">Pro cars are sold in the MushtaqTrack app for iPhone and iPad, on the App Store.</p>'}
+    <p class="empty-note">Or watch an ad to try it for one race.</p>
     <p class="modal-err" id="m-buy-err" hidden></p>
-    <div class="row">${P ? `<button class="btn primary" id="m-buy">${price ? 'Buy for ' + escapeHtml(price) : 'Buy'}</button><button class="btn" id="m-restore">Restore purchases</button>` : ''}<button class="btn" id="m-done">${P ? 'Not now' : 'Close'}</button></div>`);
+    <div class="row">${P ? `<button class="btn primary" id="m-buy">${price ? 'Buy for ' + escapeHtml(price) : 'Buy'}</button><button class="btn" id="m-restore">Restore purchases</button>` : ''}<button class="btn" id="m-try">Try it: watch an ad</button><button class="btn" id="m-done">${P ? 'Not now' : 'Close'}</button></div>`);
   $('m-done').onclick = closeModal;
+  $('m-try').onclick = async () => {
+    closeModal(); const ok = await watchAd();
+    if (!ok) { toast('The ad was closed early, so the ' + c.name + ' is still locked'); if (game.state === 'garage') renderGarage(); return; }
+    trial.id = id; trial.track = null; game.preview = null; selectCar(id);
+    if (game.state === 'garage') { showroomCar(); renderGarage(); }
+    toast('The ' + c.name + ' is yours for one race. Pick a track!'); SFX.medal('gold');
+  };
   if (!P) return;
   const err = t => { const e = $('m-buy-err'); if (e) { e.textContent = t; e.hidden = false; } };
   const run = (btn, job) => {
@@ -6005,7 +6026,9 @@ function renderGarage() {
     `<span>Drive</span><span style="grid-column: span 2; color: var(--muted)">${drive}</span>`;
   $('g-paint').innerHTML = CAR_COLORS.map(col => `<button class="${col === 'factory' ? 'factory' : ''} ${col === (settings.paint || 'factory') ? 'sel' : ''}" ${col === 'factory' ? '' : `style="background:${col}"`} data-paint="${col}" aria-label="${col === 'factory' ? 'Factory paint' : 'Paint ' + col}" title="${col === 'factory' ? 'Factory paint' : col}"></button>`).join('') +
     // The streak paints: locked until a daily streak that long.
-    STREAK_PAINTS.map(p => { const have = streak.paints.includes(p.col); return `<button class="streak${have ? '' : ' locked'}${p.col === settings.paint ? ' sel' : ''}" style="background:${p.col}" data-paint="${p.col}" data-days="${have ? '' : p.days}" aria-label="${p.name} paint${have ? '' : ' (locked)'}" title="${p.name}${have ? '' : ': finish the daily track ' + p.days + ' days in a row'}">${have ? '' : '🔒'}</button>`; }).join('');
+    STREAK_PAINTS.map(p => { const have = streak.paints.includes(p.col); return `<button class="streak${have ? '' : ' locked'}${p.col === settings.paint ? ' sel' : ''}" style="background:${p.col}" data-paint="${p.col}" data-days="${have ? '' : p.days}" aria-label="${p.name} paint${have ? '' : ' (locked)'}" title="${p.name}${have ? '' : ': finish the daily track ' + p.days + ' days in a row'}">${have ? '' : '🔒'}</button>`; }).join('') +
+    // The ad paints: locked until an ad is watched for them.
+    AD_PAINTS.map(p => { const have = adPaints.has(p.col); return `<button class="streak${have ? '' : ' locked'}${p.col === settings.paint ? ' sel' : ''}" style="background:${p.col}" data-paint="${p.col}" data-adpaint="${have ? '' : p.name}" aria-label="${p.name} paint${have ? '' : ' (watch an ad to unlock)'}" title="${p.name}${have ? '' : ': watch an ad to unlock it'}">${have ? '' : '▶'}</button>`; }).join('');
   const golds = goldCount(), next = nextCar();
   $('g-gold').textContent = `🏅 ${golds} Gold medal${golds === 1 ? '' : 's'} · ` + (next ? `next: the ${next.car.name} at ${next.need}` : 'every car unlocked');
   const card = car => { const s2 = carStats(car), buy = !carAllowed(car.id), gold = !buy && !carEarned(car.id), locked = buy || gold;
@@ -6060,8 +6083,22 @@ $('g-restore').onclick = async () => {
 };
 $('g-paint').addEventListener('click', e => { const b = e.target.closest('[data-paint]'); if (!b) return;
   if (b.dataset.days) { toast(`Finish the daily track ${b.dataset.days} days in a row to unlock this paint`); return; }
+  if (b.dataset.adpaint) { askAdPaint(b.dataset.paint, b.dataset.adpaint); return; }
   settings.paint = b.dataset.paint; saveSettings(); game.car.setColor(paintFor(game.car.spec)); renderGarage(); });
 $('g-done').onclick = () => { setState('menu'); loadDemo(); };
+function askAdPaint(col, name) {
+  openModal(`<div class="eyebrow">Paint</div><h2>${escapeHtml(name)}</h2>
+    <p class="empty-note">Watch an ad to unlock the ${escapeHtml(name)} paint. It’s yours to keep, for every car.</p>
+    <div class="row"><button class="btn primary" id="m-ad">Watch the ad</button><button class="btn" id="m-done">Not now</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-ad').onclick = async () => {
+    closeModal(); const ok = await watchAd();
+    if (!ok) { toast('The ad was closed early, so the paint is still locked'); if (game.state === 'garage') renderGarage(); return; }
+    adPaints.add(col); store.set('mt.adPaints', [...adPaints]);
+    settings.paint = col; saveSettings(); game.car.setColor(paintFor(game.car.spec));
+    if (game.state === 'garage') renderGarage(); toast(name + ' paint unlocked!'); SFX.medal('gold');
+  };
+}
 
 // ============================================================================
 // Your own car: the Car Designer and the ad that opens it. A design is kept on
