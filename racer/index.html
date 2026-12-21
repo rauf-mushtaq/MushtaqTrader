@@ -87,6 +87,7 @@
   .medal-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
   .m-author { background: var(--author); } .m-gold { background: var(--gold); } .m-silver { background: var(--silver); } .m-bronze { background: var(--bronze); } .m-none { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
   .empty-note { color: var(--muted); font-size: 14px; margin: 0; }
+  .rules-list { color: var(--muted); font-size: 14px; margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-family: var(--display); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -170,7 +171,10 @@
   .ad-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
   .ad-tag { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; background: var(--signal); color: #1a1400; padding: 3px 7px; border-radius: 3px; }
   #ad-left { font-family: var(--mono); font-size: 13px; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; }
-  #ad-close { padding: 7px 12px; font-size: 13px; background: rgba(0,0,0,0.5); }
+  #ad-close, #ad-report { padding: 7px 12px; font-size: 13px; background: rgba(0,0,0,0.5); }
+  #adbreak:not([hidden]) ~ #modal { z-index: 46; } /* the Report ad screen goes over the ad */
+  .ad-top > * { white-space: nowrap; }
+  @media (max-width: 420px) { .ad-top { gap: 6px; } #ad-left { font-size: 12px; padding: 6px 8px; } #ad-close, #ad-report { padding: 7px 9px; font-size: 12px; } }
   .ad-card { align-self: flex-end; width: min(420px, 100%); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
   .ad-card h2 { font-family: var(--display); font-size: 30px; margin: 0; line-height: 1.05; }
   .ad-card p { margin: 0; color: var(--muted); }
@@ -478,7 +482,7 @@
 
 <!-- The game's own one-minute ad (where there's no ad network): the Pro cars in the showroom. -->
 <div id="adbreak" hidden>
-  <div class="ad-top"><span class="ad-tag">Ad</span><span id="ad-left"></span><button class="btn" id="ad-close">Close</button></div>
+  <div class="ad-top"><span class="ad-tag">Ad</span><span id="ad-left"></span><button class="btn" id="ad-report">Report ad</button><button class="btn" id="ad-close">Close</button></div>
   <div class="ad-card glass"><div class="eyebrow">Advertisement · Pro car</div><h2 id="ad-name"></h2><p id="ad-line"></p><p id="ad-where"></p><div class="ad-bar"><b id="ad-prog"></b></div></div>
 </div>
 
@@ -592,6 +596,11 @@ const BLOCKED_NAME = 'Blocked player';
 function isBlocked(uid) { return !!uid && blocked.has(uid); }
 // Where players can report a problem or another player.
 const CONTACT = 'rauf@mywebspace.co.uk';
+// The game's privacy policy and its community rules and terms (with the Car of
+// the Month rules), on its website. They open in the device's browser.
+const SITE_PAGES = 'https://rauf-mushtaq.github.io/mushtaqtrack/';
+const PRIVACY_URL = SITE_PAGES + 'privacy.html', RULES_URL = SITE_PAGES + 'terms.html';
+const pageLink = (url, text) => window.MT_PORTAL ? '' : `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 
 function fmtTime(ms) {
   if (ms == null || !isFinite(ms)) return '–';
@@ -1822,7 +1831,7 @@ const CARS = [
   { id: 'rosso', name: 'Rosso Veloce', cls: 'Italian supercar', model: 'rosso', color: '#d4121c', accent: '#ffd23f', comY: 0.66, height: 1.25, vmax: 52, accel: 32, grip: 2.0, rear: 1.02, drive: 1, steer: 0.52, steerFall: 24, df: 0.3, brake: 58, hb: 0.30, grassGrip: 0.45, grassV: 20 },
   { id: 'flat6', name: 'Stuttgart Six', cls: 'Rear-engine GT', model: 'flat6', color: '#c9ced6', accent: '#1d2129', comY: 0.72, height: 1.45, vmax: 51, accel: 30, grip: 2.05, rear: 1.07, drive: 0.75, steer: 0.56, steerFall: 24, df: 0.2, brake: 56, hb: 0.33, grassGrip: 0.5, grassV: 22 },
   { id: 'formula', name: 'Formula Racer', cls: 'Open-wheel single-seater', model: 'formula', color: '#e8102a', accent: '#f4f4f4', comY: 0.55, height: 1.15, vmax: 55, accel: 35, grip: 2.15, rear: 1.08, drive: 1, steer: 0.5, steerFall: 26, df: 0.9, brake: 66, hb: 0.38, grassGrip: 0.4, grassV: 18 },
-  { id: 'lmp', name: 'Endurance Prototype', cls: 'Le Mans-style prototype', model: 'lmp', color: '#1c63d8', accent: '#ffd23f', comY: 0.62, height: 1.3, vmax: 54, accel: 31, grip: 2.05, rear: 1.06, drive: 0.6, steer: 0.5, steerFall: 25, df: 0.7, brake: 62, hb: 0.36, grassGrip: 0.45, grassV: 20 },
+  { id: 'lmp', name: 'Endurance Prototype', cls: 'Endurance racing prototype', model: 'lmp', color: '#1c63d8', accent: '#ffd23f', comY: 0.62, height: 1.3, vmax: 54, accel: 31, grip: 2.05, rear: 1.06, drive: 0.6, steer: 0.5, steerFall: 25, df: 0.7, brake: 62, hb: 0.36, grassGrip: 0.45, grassV: 20 },
   { id: 'hyper', name: 'Apex Hyper', cls: 'Hypercar', model: 'hyper', color: '#121418', accent: '#ff7a1a', comY: 0.66, height: 1.3, vmax: 55, accel: 34, grip: 1.95, rear: 1.03, drive: 0.6, steer: 0.52, steerFall: 25, df: 0.4, brake: 60, hb: 0.32, grassGrip: 0.45, grassV: 20 },
   { id: 'volt', name: 'Volt EV', cls: 'Electric hypercar', model: 'volt', color: '#f2f4f8', accent: '#24d8ff', comY: 0.7, height: 1.45, vmax: 52, accel: 40, grip: 1.9, rear: 1.03, drive: 0.5, steer: 0.54, steerFall: 23, df: 0.2, brake: 56, hb: 0.33, grassGrip: 0.55, grassV: 24 },
   { id: 'stock', name: 'Oval Stock Car', cls: 'Stock car', model: 'stock', color: '#ffd23f', accent: '#1c63d8', comY: 0.76, height: 1.5, vmax: 53, accel: 28, grip: 1.8, rear: 1.0, drive: 1, steer: 0.5, steerFall: 22, df: 0.2, brake: 50, hb: 0.30, grassGrip: 0.5, grassV: 22 },
@@ -1853,7 +1862,7 @@ const CARS = [
   // A go-kart with two rockets strapped on: the quickest away and the sharpest turn-in.
   { id: 'rocket', name: 'Rocket Kart', cls: 'Rocket-boosted kart', model: 'rocket', pro: true, color: '#ff2d55', accent: '#ffd23f', comY: 0.4, height: 1.2, vmax: 64, accel: 52, grip: 2.4, rear: 1.0, drive: 1, steer: 0.7, steerFall: 34, df: 0.3, brake: 80, hb: 0.14, grassGrip: 0.6, grassV: 24 },
   // The original: about 30% quicker than the Formula Racer, and it plays its theme on repeat while it's your car.
-  { id: 'agent', name: 'Silver Agent', cls: '1960s British spy GT', model: 'agent', pro: true, color: '#9da5ab', accent: '#3b4048', comY: 0.56, height: 1.5, vmax: 71.25, accel: 46, grip: 2.15, rear: 1.07, drive: 1, steer: 0.52, steerFall: 26, df: 0.9, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20, theme: 'agent-theme.mp3', themeCredit: '“Classy and Dangerous” by Luis_Humanoide (Pixabay)' },
+  { id: 'agent', name: 'Silver Agent', cls: '1960s grand tourer', model: 'agent', pro: true, color: '#9da5ab', accent: '#3b4048', comY: 0.56, height: 1.5, vmax: 71.25, accel: 46, grip: 2.15, rear: 1.07, drive: 1, steer: 0.52, steerFall: 26, df: 0.9, brake: 82, hb: 0.34, grassGrip: 0.45, grassV: 20, theme: 'agent-theme.mp3', themeCredit: '“Classy and Dangerous” by Luis_Humanoide (Pixabay)' },
 ];
 const CAR_BY_ID = Object.fromEntries(CARS.map(c => [c.id, c]));
 function carById(id) { return CAR_BY_ID[id] || CARS[0]; }
@@ -4629,6 +4638,7 @@ function communityFailed(e) {
   else toast('Could not reach Community. Try again in a moment.');
 }
 async function publishTrack(tr) {
+  if (!rulesAgreed()) { agreeRules(() => publishTrack(tr)); return; }
   if (!trackInfo(tr).route.ok) { toast('Finish the track first: it needs a route from Start to Finish.'); return; }
   const list = myPublished().filter(p => p && p.id !== tr.id);
   if (list.length >= MAX_PUBLISHED) { toast(`You can publish up to ${MAX_PUBLISHED} tracks. Unpublish one first.`); return; }
@@ -4671,6 +4681,26 @@ function setNick(nick, auto = false) { settings.nick = nick; settings.autoNick =
 function renderRacingAs() { $('racing-as').hidden = !settings.nick; $('racing-as-name').textContent = settings.nick || ''; }
 // Ask for a name: on the first visit (it can't be skipped), or to change it.
 // opts.after: just after the first race, with a button to keep the starting name.
+// Playing with other people (your own name, live races and the City with their
+// chat, publishing tracks, Car of the Month) starts by agreeing to the community
+// rules, once on each device.
+function rulesAgreed() { return store.get('mt.rules', 0) >= 1; }
+function agreeRules(then) {
+  if (rulesAgreed()) { then(); return; }
+  const links = [pageLink(RULES_URL, 'Full rules and terms'), pageLink(PRIVACY_URL, 'Privacy policy')].filter(Boolean).join(' · ');
+  openModal(`<div class="eyebrow">Before you play with others</div><h2>Community rules</h2>
+    <p class="empty-note">Names, chat, live races, the City, shared tracks and Car of the Month are seen by other players. To use them, you agree to these rules:</p>
+    <ul class="rules-list">
+      <li>No offensive, hateful, sexual, threatening or bullying names, messages, tracks or car designs.</li>
+      <li>No harassing other players, and no cheating.</li>
+      <li>No personal information, yours or anyone else’s.</li>
+    </ul>
+    <p class="empty-note">There is no tolerance for objectionable content or abusive players. Tap a player’s name to report or block them. Reports are checked within 24 hours, and anything or anyone breaking the rules is removed.</p>
+    ${links ? `<p class="empty-note">${links}</p>` : ''}
+    <div class="row"><button class="btn primary" id="m-agree">I agree</button><button class="btn" id="m-done">Not now</button></div>`);
+  $('m-done').onclick = closeModal;
+  $('m-agree').onclick = () => { store.set('mt.rules', 1); closeModal(); then(); };
+}
 function askName(first, opts = {}) {
   openModal(`<div class="eyebrow">${first ? 'Welcome to MushtaqTrack' : opts.after ? 'First race done' : 'Your name'}</div><h2>${opts.after ? 'Nice driving! What should we call you?' : 'What should we call you?'}</h2>
     <div class="field"><label for="m-nick">Name or nickname</label><input id="m-nick" maxlength="${NICK_MAX}" autocomplete="nickname" spellcheck="false"></div>
@@ -4681,8 +4711,11 @@ function askName(first, opts = {}) {
   const ok = () => {
     const n = cleanText(input.value, NICK_MAX);
     if (!n || isRude(n)) { $('m-nick-err').textContent = n ? 'Pick a friendlier name.' : 'Pick a name to race with.'; $('m-nick-err').hidden = false; input.focus(); return; }
-    closeModal(); setNick(n); if (first || opts.after) toast('Welcome, ' + n + '!');
-    if (game.state === 'finished') finishNotes();
+    if (n === settings.nick) { closeModal(); setNick(n); if (game.state === 'finished') finishNotes(); return; } // keeping it
+    agreeRules(() => {
+      closeModal(); setNick(n); if (first || opts.after) toast('Welcome, ' + n + '!');
+      if (game.state === 'finished') finishNotes();
+    });
   };
   $('m-nick-ok').onclick = ok; input.onkeydown = e => { if (e.key === 'Enter') ok(); else if (e.key === 'Escape' && !first) closeModal(); };
   if (!first) $('m-nick-cancel').onclick = opts.after ? () => { closeModal(); setNick(settings.nick); } : closeModal; // keeping it counts as choosing it
@@ -5132,7 +5165,7 @@ function mpInvite() {
   el.dataset.room = race.room;
   if (mpInvited !== race.room) { mpInvited = race.room; blip(760, 0.08); setTimeout(() => blip(1140, 0.1), 90); }
 }
-$('mp-invite-join').onclick = () => { const room = $('mp-invite').dataset.room; $('mp-invite').hidden = true; if (room) mpJoin(room, false); };
+$('mp-invite-join').onclick = () => { const room = $('mp-invite').dataset.room; $('mp-invite').hidden = true; if (room) agreeRules(() => mpJoin(room, false)); };
 $('mp-invite-x').onclick = () => { mpDismissed.add($('mp-invite').dataset.room); mpInvite(); };
 
 // Tracks travel as small specs: an official track, the daily for a date, a
@@ -5196,7 +5229,7 @@ function mpNames() {
 }
 
 async function mpJoin(name, hosting) {
-  if (!mp.room || mp.r || mp.joining) return;
+  if (!mp.room || mp.r || mp.joining || !rulesAgreed()) return; // (agreeRules first)
   mp.joining = true; let r;
   try { r = await mp.room.join(name); }
   catch (e) { toast(e && e.code === 'not_permitted' ? 'Live races aren’t available to you here.' : 'Could not join that race. Try again.'); return; }
@@ -5454,6 +5487,7 @@ const CITY_ROOM = 'city';
 function cityDrivers() { return mp.lobby.filter(p => !p.sameTab && p.presence && p.presence.city).length + (mp.city ? 1 : 0); }
 async function cityJoin() {
   if (mp.joining) return;
+  if (mp.room && !rulesAgreed()) { agreeRules(cityJoin); return; }
   if (mp.r) mpLeave();
   if (mp.room) {
     mp.joining = true; let r = null;
@@ -5784,13 +5818,13 @@ function mpRender() {
     if ($('mp-msg')) { $('mp-msg').value = draft; if (typing) $('mp-msg').focus(); }
     const on = (id, fn, ev = 'onclick') => { const el = $(id); if (el) el[ev] = fn; };
     const roomName = () => 'race-' + Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
-    on('mp-host', () => mpJoin(roomName(), true));
+    on('mp-host', () => agreeRules(() => mpJoin(roomName(), true)));
     // A quick race: host one and start straight away on an easy or medium track, against computer racers until people join.
-    on('mp-quick', async () => {
+    on('mp-quick', () => agreeRules(async () => {
       await mpJoin(roomName(), true); if (!mp.r || !mp.hs) return;
       const pool = OFFICIAL.filter(t => t.diff === 'Easy' || t.diff === 'Medium'); mp.sel = { k: 'o', id: pool[Math.floor(Math.random() * pool.length)].id };
       if (!mp.ai) mp.ai = 3; mpSend(true); mpAdvertise(); mpHostStart();
-    });
+    }));
     on('mp-cpu', e => { mp.ai = settings.cpuRacers = clamp(+e.target.value | 0, 0, 5); saveSettings(); mpSend(true); mpRender(); }, 'onchange');
     on('mp-back', () => { setState('menu'); loadDemo(); });
     on('mp-city', cityJoin);
@@ -5798,7 +5832,7 @@ function mpRender() {
     on('mp-start', mpHostStart);
     on('mp-track', e => { const s = mpSpecFromValue(e.target.value); if (s) { mp.sel = s; mpSend(true); mpAdvertise(); mpRender(); } }, 'onchange');
     on('mp-car', e => { selectCar(e.target.value); mpSend(true); }, 'onchange');
-    on('mp-list', e => { const b = e.target.closest('[data-join]'); if (b) mpJoin(b.dataset.join, false); });
+    on('mp-list', e => { const b = e.target.closest('[data-join]'); if (b) { const room = b.dataset.join; agreeRules(() => mpJoin(room, false)); } });
     on('mp-say', e => { e.preventDefault(); if (mpSay($('mp-msg').value)) $('mp-msg').value = ''; }, 'onsubmit');
   }
   if (view === 'lobby') {
@@ -6150,10 +6184,12 @@ $('g-own-act').addEventListener('click', e => {
 // In the iPhone and iPad app, with Google's Mobile Ads SDK in it (APP_STORE.md
 // says how), it's a rewarded ad through the app's MTAds plugin. Anywhere else,
 // or when there's no ad to show, it's the game's own one-minute ad: the Pro cars
-// in the showroom, which can't be skipped. One ad opens the designer for half an hour.
+// in the showroom. Close stops it early (then the designer stays locked), and
+// Report ad sends a report like the player Report button. One ad opens the
+// designer for half an hour.
 const AD_SECONDS = 60, DESIGN_UNLOCK_MS = 30 * 60000;
 function adsPlugin() { const C = window.Capacitor; return (C && C.Plugins && C.Plugins.MTAds) || null; }
-function designerUnlocked() { return community.owner || Date.now() < (+store.get('mt.designUntil', 0) || 0); }
+function designerUnlocked() { return Date.now() < (+store.get('mt.designUntil', 0) || 0); }
 async function watchAd() {
   const P = adsPlugin();
   if (P) {
@@ -6165,14 +6201,14 @@ async function watchAd() {
 function houseAd() {
   return new Promise(resolve => {
     const cars = CARS.filter(c => c.pro), per = AD_SECONDS * 1000 / cars.length, inApp = !!shopPlugin();
-    let shown = 0, last = performance.now(), idx = -1, done = false, timer = 0;
+    let shown = 0, last = performance.now(), idx = -1, done = false, timer = 0, held = false;
     const finish = ok => {
       if (done) return; done = true; clearInterval(timer); $('adbreak').hidden = true; game.adbreak = false;
       game.car.setSpec(carById(settings.car), paintFor(carById(settings.car))); showroomCar();
       $('garage').hidden = game.state !== 'garage'; resolve(ok);
     };
     const tick = () => {
-      const now = performance.now(); if (!document.hidden) shown += Math.min(1000, now - last); last = now; // it only counts while it's on screen
+      const now = performance.now(); if (!document.hidden && !held) shown += Math.min(1000, now - last); last = now; // it only counts while it's on screen
       const i = Math.min(cars.length - 1, Math.floor(shown / per));
       if (i !== idx) { idx = i; const c = cars[i]; game.car.setSpec(c, c.color); showroomCar(); $('ad-name').textContent = c.name; $('ad-line').textContent = c.cls + ' · ' + Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h'; }
       const left = Math.max(0, AD_SECONDS - shown / 1000);
@@ -6182,9 +6218,32 @@ function houseAd() {
     };
     $('ad-where').textContent = inApp ? 'One of the 10 Pro cars, in the garage now.' : window.MT_PORTAL ? 'One of the 10 Pro cars.' : 'One of the 10 Pro cars, in the MushtaqTrack app for iPhone and iPad.';
     $('ad-close').onclick = () => finish(false);
+    $('ad-report').onclick = () => { held = true; reportAd(cars[Math.max(0, idx)], () => { held = false; }); };
     $('garage').hidden = true; $('adbreak').hidden = false; game.adbreak = true;
     tick(); timer = setInterval(tick, 200);
   });
+}
+// Report ad: the ad waits while this is open.
+function reportAd(car, back) {
+  const reasons = [['age', 'Not right for my age'], ['offensive', 'Offensive'], ['misleading', 'Misleading'], ['other', 'Something else']];
+  openModal(`<div class="eyebrow">Advertisement</div><h2>Report this ad</h2>
+    <p class="mp-sub">${escapeHtml(car ? car.name : '')}</p>
+    <div class="field"><label for="m-why">Report for</label><select id="m-why">${reasons.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="m-note">What’s wrong (optional)</label><input id="m-note" maxlength="200" autocomplete="off"></div>
+    <p class="lb-note m-err" id="m-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-report">Send report</button><button class="btn" id="m-cancel">Back to the ad</button></div>
+    <p class="lb-note">The ad waits while you’re here. Reports go to the game’s developer, or email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`, { locked: true });
+  $('m-report').focus();
+  const done = () => { closeModal(); back(); };
+  $('m-cancel').onclick = done;
+  $('m-report').onclick = async () => {
+    const btn = $('m-report'); btn.disabled = true; btn.textContent = 'Sending…';
+    const ok = await fileReport({ v: 1, about: 'ad:' + (car ? car.id : ''), from: community.me, why: $('m-why').value, note: cleanText($('m-note').value || '', 200), name: cleanText(car ? car.name : '', 40), chat: [], track: null, where: 'ad', at: Date.now() });
+    if (!btn.isConnected) return;
+    if (ok) { done(); toast('Ad reported. Thank you.'); return; }
+    btn.disabled = false; btn.textContent = 'Send report';
+    $('m-err').hidden = false; $('m-err').innerHTML = `Couldn't send the report from here. Please email <a href="mailto:${CONTACT}">${CONTACT}</a> and say which ad it was.`;
+  };
 }
 function askDesigner() {
   if (designerUnlocked()) { openDesigner(); return; }
@@ -6342,9 +6401,11 @@ $('d-save').onclick = () => designer.review ? askPickCotm() : designerSave();
 // ---- Car of the Month -------------------------------------------------------
 function askCotmEnter() {
   const d = design.mine; if (!d || !community.db || !community.me) return;
+  if (!rulesAgreed()) { agreeRules(askCotmEnter); return; }
   const month = monthKey(), sent = store.get('mt.cotmSent', null), again = sent && sent.month === month;
   openModal(`<div class="eyebrow">Car of the Month · ${escapeHtml(monthName(month))}</div><h2>Enter ${escapeHtml(d.name)}?</h2>
     <p class="empty-note">Each month one player’s car is picked to be the <b>Car of the Month</b>. Everyone can drive it from their garage, with its designer’s name on it, until the next one is picked.</p>
+    <p class="empty-note">The rules: it’s free to enter, one car per player each month, and the car has to follow the community rules. The game’s developer picks the car they like best (it isn’t drawn at random), and there’s no prize other than the car being shown in the game. Apple is not a sponsor of Car of the Month and is not involved in it in any way.${pageLink(RULES_URL + '#car-of-the-month', 'Full rules') ? ' ' + pageLink(RULES_URL + '#car-of-the-month', 'Full rules') : ''}</p>
     <p class="empty-note">${again ? `You’ve entered ${escapeHtml(sent.name || 'a car')} this month. Sending this one replaces it.` : 'You can enter one car a month (sending another one later replaces it).'} It goes with your name, <b>${escapeHtml(settings.nick || 'Player')}</b>.</p>
     <p class="modal-err" id="m-err" hidden></p>
     <div class="row"><button class="btn primary" id="m-send">Send it</button><button class="btn" id="m-done">Not now</button></div>`);
@@ -6369,7 +6430,7 @@ async function openReview() {
       const snap = await community.db.collection(`cotm/${month}/entries`).get();
       for (const doc of snap.docs) { const x = doc.data(); if (x && x.design && !isBlocked(doc.id)) list.push({ uid: doc.id, month, nick: maskRude(cleanText(String(x.nick || ''), 24)) || 'Player', design: normDesign(x.design), at: +x.at || 0 }); }
     }
-  } catch (e) { toast('The entries didn’t load. Have the new Firestore rules been published? (README.md)'); return; }
+  } catch (e) { toast('The entries didn’t load. Check your connection and try again.'); return; }
   if (!list.length) { toast('No entries yet, this month or last'); return; }
   list.sort((a, b) => b.at - a.at);
   if (game.preview) endPreview();
@@ -6386,7 +6447,7 @@ function askPickCotm() {
   $('m-pick').onclick = async () => {
     const b = $('m-pick'); b.disabled = true; const w = { v: 1, month: e.month, uid: e.uid, nick: e.nick, design: e.design, at: Date.now() };
     try { await community.db.doc('cotm/winner').set(w); setCotm(w); closeModal(); toast(e.design.name + ' is the Car of the Month'); renderDesigner(); }
-    catch (er) { const m = $('m-err'); if (m) { m.textContent = 'That didn’t save. Have the new Firestore rules been published? (README.md)'; m.hidden = false; } b.disabled = false; }
+    catch (er) { const m = $('m-err'); if (m) { m.textContent = 'That didn’t save. Check your connection and try again.'; m.hidden = false; } b.disabled = false; }
   };
 }
 function askClearCotm() {
@@ -6644,8 +6705,12 @@ async function sendReport(uid, why, note, tr) {
     track: tr && tr.community ? { name: cleanText(tr.name || '', 60), pid: cleanText(tr.pid || '', 64) } : null,
     where: mp.city ? 'city' : mp.r ? 'race' : 'menu', at: Date.now(),
   };
-  // Filed under the reporter's own id (reports/<id>/sent/<report>): each player can
-  // only add their own, and only the owner can read them.
+  return fileReport(data);
+}
+// Filed under the reporter's own id (reports/<id>/sent/<report>): each player can
+// only add their own, and only the owner can read them.
+async function fileReport(data) {
+  if (!community.db || !community.me) return false;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try { await community.db.collection('reports/' + community.me + '/sent').doc(id).set(data); return true; } catch (e) { return false; }
 }
@@ -6692,13 +6757,14 @@ function showSettings() {
     <label class="toggle"><span>Shadows (turn off on slow devices)</span><input type="checkbox" id="m-shadows"></label>
     ${community.db && community.me && community.canWrite !== false ? `<div class="toggle"><span>Your name, times, ghosts and tracks online</span><button class="btn" id="m-delonline">Delete</button></div>` : ''}
     ${blocked.size ? `<div class="toggle"><span>${blocked.size} blocked player${blocked.size > 1 ? 's' : ''}</span><button class="btn" id="m-unblock">Unblock all</button></div>` : ''}
+    ${window.MT_PORTAL ? '' : `<p class="empty-note">${pageLink(PRIVACY_URL, 'Privacy policy')} · ${pageLink(RULES_URL, 'Community rules and terms')} · <a href="mailto:${CONTACT}">Contact</a></p>`}
     <div class="row"><button class="btn primary" id="m-done">Done</button><button class="btn" id="m-reset">Reset all times</button></div>`);
   $('m-theme').value = settings.theme; $('m-cam').value = settings.cam; $('m-touch').value = settings.touch;
   $('m-name').value = settings.nick || '';
   $('m-name').onchange = e => {
     const n = cleanText(e.target.value, NICK_MAX);
     if (n && isRude(n)) { toast('Pick a friendlier name.'); e.target.value = settings.nick || ''; }
-    else if (n) setNick(n);
+    else if (n && n !== settings.nick) agreeRules(() => { setNick(n); toast('You’re racing as ' + n); });
     else e.target.value = settings.nick || '';
   };
   $('m-touch').onchange = e => { settings.touch = e.target.value; saveSettings(); document.body.classList.toggle('touchui', touchUI()); };
@@ -6745,11 +6811,12 @@ function showHelp() {
       <kbd>C</kbd><span>Switch camera</span>
       <kbd>Esc / P</kbd><span>Pause</span>
       <kbd>M</kbd><span>Mute</span>
-      <kbd>G</kbd><span>Garage (from the main menu): pick from 14 cars and change the paint</span>
+      <kbd>G</kbd><span>Garage (from the main menu): pick a car and change the paint</span>
       <kbd>Gamepad</kbd><span>RT gas, LT brake, X handbrake, Y restart, B checkpoint</span>
     </div>
     <p class="empty-note">Pass every checkpoint, in any order, before you cross the finish. Boost pads push you past top speed, and kickers and steep ramps launch you over gaps.</p>
     <p class="empty-note">Report a problem or a player: <a href="mailto:${CONTACT}">${CONTACT}</a></p>
+    ${window.MT_PORTAL ? '' : `<p class="empty-note">${pageLink(PRIVACY_URL, 'Privacy policy')} · ${pageLink(RULES_URL, 'Community rules and terms')}</p>`}
     <div class="row"><button class="btn primary" id="m-done">Got it</button><button class="btn" id="m-tut">Play the first race</button></div>`);
   $('m-done').onclick = closeModal; $('m-tut').onclick = startTutorial;
 }
@@ -6795,7 +6862,7 @@ function showImport() {
     try {
       const tr = decodeTrack(v); tr.id = newId();
       const list = customTracks(); list.push(tr);
-      if (!saveCustomTracks(list)) throw new Error('Your browser blocked saving. The track opens for this session only.');
+      if (!saveCustomTracks(list)) throw new Error('Saving is blocked on this device. The track opens for this session only.');
       closeModal(); renderMenu(); toast('Imported “' + tr.name + '”');
     } catch (e) { const el = $('m-err'); el.hidden = false; el.textContent = e.message && e.message.length < 120 ? e.message : 'That code could not be read. Check that you copied all of it.'; }
   };
@@ -6921,7 +6988,7 @@ function editorStore(tell, auto) {
   const i = list.findIndex(o => o.id === tr.id); if (i >= 0) list[i] = tr; else list.push(tr);
   const ok = saveCustomTracks(list);
   if (ok) editor.saved = editorSnapshot();
-  if (tell) toast(ok ? 'Saved “' + tr.name + '”' : 'Your browser blocked saving. Use Share code to keep it.');
+  if (tell) toast(ok ? 'Saved “' + tr.name + '”' : 'Saving is blocked on this device. Use Share code to keep it.');
   return ok;
 }
 // Leaving the editor (Exit, or out of a test drive to anywhere but back to it) saves the
