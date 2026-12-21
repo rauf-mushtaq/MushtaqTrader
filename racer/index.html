@@ -333,6 +333,7 @@
   .help-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
   .help-grid kbd { font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
   .modal-err { color: var(--stop); font-size: 14px; margin: 0; }
+  .buy-code { font-family: var(--mono); letter-spacing: 0.06em; white-space: nowrap; user-select: all; -webkit-user-select: all; }
 
   /* Editor */
   #editor { position: fixed; inset: 0; pointer-events: none; }
@@ -5146,6 +5147,7 @@ function shopStart() {
 }
 // The buy screen for a Pro car: in the app, Buy and Restore; on the web, where to get it.
 function askBuyCar(id) {
+  if (!shopPlugin() && shop.web) { askBuyCarWeb(id); return; }
   const c = carById(id), P = shopPlugin(), price = shop.prices[id];
   openModal(`<div class="eyebrow">Pro car</div><h2>${escapeHtml(c.name)}</h2>
     <p class="empty-note">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h. Pro cars are much quicker than the others, so their times go on a separate <b>Pro leaderboard</b>.</p>
@@ -5169,6 +5171,95 @@ function askBuyCar(id) {
     if (shop.owned.has(id)) { closeModal(); game.preview = null; selectCar(id); if (game.state === 'garage') { showroomCar(); renderGarage(); } toast('Purchases restored'); }
     else err(shop.owned.size ? 'Purchases restored. This car wasn’t one of them.' : 'There’s nothing to restore on this Apple account.');
   });
+}
+// ----------------------------------------------------------------------------
+// On the website, the Pro cars can also be bought by card, through Stripe, once
+// the site has that set up (online.js then offers 'shop': see "Selling the Pro
+// cars on the website" in README.md). Never in the app, which sells them through
+// Apple, and nowhere else the game runs. What a browser has bought is kept in it
+// too, so the cars work offline, but the shop's list is the truth. Each buyer
+// has a purchase code, which brings their cars to another browser.
+// ----------------------------------------------------------------------------
+shop.web = null; shop.code = ''; shop.thanks = false;
+if (!shopPlugin()) for (const id of store.get('mt.pro.web', null) || []) if (PRO_CARS.includes(id)) shop.owned.add(id);
+// Back from the checkout page: ?paid=<its id>, or ?paid=no if it was cancelled.
+const paidBack = (() => {
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  const v = q.get('paid'); if (v === null) return null;
+  q.delete('paid'); try { history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* (only the address bar) */ }
+  return v;
+})();
+async function webShopStart() {
+  if (shopPlugin() || !window.claude || !window.claude.use) return;
+  const S = await window.claude.use('shop').catch(() => null);
+  if (paidBack === 'no') toast('Payment cancelled. Nothing was taken.');
+  if (!S) return;
+  shop.web = S;
+  if (paidBack && paidBack !== 'no') { shop.thanks = true; toast('Payment received. Your car is on its way…'); }
+  S.watch(webOwned, () => {});
+  if (game.state === 'garage') renderGarage();
+}
+// The shop's list of what this browser owns, and its purchase code.
+function webOwned(p) {
+  const cars = ((p && p.cars) || []).filter(id => PRO_CARS.includes(id)), had = shop.owned, fresh = cars.filter(id => !had.has(id));
+  shop.code = (p && p.code) || ''; shop.owned = new Set(cars); store.set('mt.pro.web', cars);
+  if (game.car) creatorChanged(); // a refunded car goes back in the garage
+  if (!fresh.length || !game.car) return;
+  const id = fresh[fresh.length - 1];
+  if (shop.thanks || game.state === 'garage') { game.preview = null; selectCar(id); if (game.state === 'garage') { showroomCar(); renderGarage(); } }
+  if (shop.thanks) { shop.thanks = false; SFX.medal('gold'); webThanks(id); }
+}
+function webThanks(id) {
+  const c = carById(id);
+  openModal(`<div class="eyebrow">Thank you</div><h2>The ${escapeHtml(c.name)} is yours!</h2>
+    <p class="empty-note">It’s in your garage, ready to drive, in this browser.</p>
+    ${shop.code ? `<p class="empty-note">Your purchase code is <b class="buy-code">${escapeHtml(shop.code)}</b>. Keep it somewhere safe: in another browser, or if this one forgets you, <b>Restore purchases</b> in the garage with this code brings your Pro cars back.</p>` : ''}
+    <div class="row"><button class="btn primary" id="m-done">Drive it</button></div>`);
+  $('m-done').onclick = () => { closeModal(); if (game.state === 'menu') openGarage(); };
+}
+// The shop's own words for what went wrong (it writes them for players), or ours.
+function webShopError(e, fallback) {
+  return e && e.message && e.code && !/internal|unavailable|unknown|deadline|cancelled|unauthenticated/.test(e.code) ? e.message : fallback;
+}
+function askBuyCarWeb(id) {
+  const c = carById(id), S = shop.web, price = escapeHtml(S.price);
+  openModal(`<div class="eyebrow">Pro car</div><h2>${escapeHtml(c.name)}</h2>
+    <p class="empty-note">${escapeHtml(c.cls)} · ${Math.round(c.vmax * 3.6 * SPEEDO)} km/h. Pro cars are much quicker than the others, so their times go on a separate <b>Pro leaderboard</b>.</p>
+    <p class="empty-note">A one-off purchase of <b>${price}</b>, paid by card on Stripe’s secure checkout page. It’s yours in this browser, and your purchase code brings it to your others. (In the iPhone and iPad app, Pro cars are bought through the App Store.)</p>
+    <p class="modal-err" id="m-buy-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-buy">Buy for ${price}</button><button class="btn" id="m-restore">I have a purchase code</button><button class="btn" id="m-done">Not now</button></div>`);
+  $('m-done').onclick = closeModal; $('m-restore').onclick = askWebRestore;
+  $('m-buy').onclick = async () => {
+    const b = $('m-buy'), er = $('m-buy-err'); if (shop.busy) return;
+    shop.busy = true; er.hidden = true; b.textContent = 'Opening the checkout…';
+    const done = () => { shop.busy = false; if (b.isConnected) b.textContent = 'Buy for ' + S.price; };
+    try {
+      const r = await S.checkout(id); if (!r || !r.url) throw new Error();
+      location.assign(r.url); setTimeout(done, 5000); // (for coming back with the Back button)
+    } catch (e) { done(); er.textContent = webShopError(e, 'The checkout didn’t open. Try again in a moment.'); er.hidden = false; }
+  };
+}
+function askWebRestore() {
+  const S = shop.web; if (!S) return;
+  openModal(`<div class="eyebrow">Pro cars</div><h2>Restore purchases</h2>
+    ${shop.code && shop.owned.size ? `<p class="empty-note">Your purchase code is <b class="buy-code">${escapeHtml(shop.code)}</b>. Use it to bring your Pro cars to another browser.</p>` : ''}
+    <p class="empty-note">Bought Pro cars in another browser? Enter that purchase code to have them in this one too.</p>
+    <div class="field"><label for="m-code">Purchase code</label><input id="m-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM"></div>
+    <p class="modal-err" id="m-code-err" hidden></p>
+    <div class="row"><button class="btn primary" id="m-redeem">Restore</button><button class="btn" id="m-done">Close</button></div>`);
+  $('m-done').onclick = closeModal;
+  const go = async () => {
+    const code = $('m-code').value.trim(), er = $('m-code-err'), b = $('m-redeem');
+    if (!code) { er.textContent = 'Type in your purchase code.'; er.hidden = false; return; }
+    if (shop.busy) return; shop.busy = true; er.hidden = true; b.textContent = 'Please wait…';
+    try {
+      const r = await S.redeem(code); webOwned(r); closeModal();
+      toast(shop.owned.size ? 'Purchases restored' : 'That code has no Pro cars yet.');
+    } catch (e) { er.textContent = webShopError(e, 'That didn’t work. Try again in a moment.'); er.hidden = false; }
+    shop.busy = false; if (b.isConnected) b.textContent = 'Restore';
+  };
+  $('m-redeem').onclick = go; $('m-code').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('m-code').focus();
 }
 // Whether a signature on an id is the creator's (false until it has been
 // checked; each then() runs once it passes).
@@ -6133,9 +6224,9 @@ function endPreview() { game.preview = null; if (game.car) game.car.setSpec(carB
 function renderGarage() {
   const c = carById(game.preview || settings.car); const st = carStats(c);
   $('g-name').textContent = (c.pro ? '★ ' : '') + (c.title || c.name); $('g-paint-field').hidden = !!c.design; $('g-cls').textContent = c.cls + (c.pro ? ' · Pro leaderboard' : '') + (c.theme ? ' · plays its theme music on repeat (M mutes)' + (c.themeCredit ? ' · music: ' + c.themeCredit : '') : '');
-  const P = shopPlugin(), price = shop.prices[c.id];
-  $('g-buy').hidden = !game.preview; $('g-buy').textContent = P ? (price ? 'Buy the ' + c.name + ' · ' + price : 'Buy the ' + c.name) : 'Get it in the iPhone and iPad app';
-  $('g-restore').hidden = !P;
+  const P = shopPlugin(), W = !P && shop.web, price = P ? shop.prices[c.id] : W ? W.price : '';
+  $('g-buy').hidden = !game.preview; $('g-buy').textContent = P || W ? (price ? 'Buy the ' + c.name + ' · ' + price : 'Buy the ' + c.name) : 'Get it in the iPhone and iPad app';
+  $('g-restore').hidden = !P && !W;
   const drive = c.drive >= 0.9 ? 'Rear-wheel drive' : c.drive <= 0.1 ? 'Front-wheel drive' : 'All-wheel drive';
   const row = (label, v, txt) => `<span>${label}</span><div class="bar"><b style="width:${Math.round(v * 100)}%"></b></div><span class="v">${txt}</span>`;
   $('g-stats').innerHTML = row('Top speed', st.speed, Math.round(c.vmax * 3.6 * SPEEDO) + ' km/h') + row('Acceleration', st.accel, c.accel >= 34 ? 'explosive' : c.accel >= 29 ? 'quick' : c.accel >= 25 ? 'brisk' : 'gentle') +
@@ -6148,7 +6239,7 @@ function renderGarage() {
   $('g-gold').textContent = `🏅 ${golds} Gold medal${golds === 1 ? '' : 's'} · ` + (next ? `next: the ${next.car.name} at ${next.need}` : 'every car unlocked');
   const card = car => { const s2 = carStats(car), buy = !carAllowed(car.id), gold = !buy && !carEarned(car.id), locked = buy || gold;
     return `<button class="car-card ${car.id === c.id ? 'sel' : ''}${car.pro ? ' pro' : ''}${locked ? ' locked' : ''}" data-car="${car.id}"${gold ? ` title="Win ${CAR_GOLDS[car.id]} Gold medals on the official tracks to unlock it"` : ''}>
-    <span class="nm"><span class="chip" style="background:${car.color}"></span>${car.name}</span><span class="cl">${buy ? `<span class="price">${P ? escapeHtml(shop.prices[car.id] || 'Buy') : 'In the app'}</span> · ${car.cls}` : gold ? `🔒 ${golds} / ${CAR_GOLDS[car.id]} Gold medals` : car.cls} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
+    <span class="nm"><span class="chip" style="background:${car.color}"></span>${car.name}</span><span class="cl">${buy ? `<span class="price">${P ? escapeHtml(shop.prices[car.id] || 'Buy') : W ? escapeHtml(W.price) : 'In the app'}</span> · ${car.cls}` : gold ? `🔒 ${golds} / ${CAR_GOLDS[car.id]} Gold medals` : car.cls} · ${Math.round(car.vmax * 3.6 * SPEEDO)} km/h</span>
     <span class="mini" title="Speed, acceleration, grip, drift">${['speed', 'accel', 'grip', 'drift'].map(k => `<i><b style="width:${Math.round(s2[k] * 100)}%"></b></i>`).join('')}</span></button>`; };
   $('g-pro').innerHTML = CARS.filter(car => car.pro).map(card).join('');
   $('g-cars').innerHTML = CARS.filter(car => !car.pro).map(card).join('');
@@ -6190,7 +6281,8 @@ $('g-cars').addEventListener('click', garagePick); $('g-pro').addEventListener('
 $('g-own').addEventListener('click', e => { if (e.target.closest('[data-design]')) askDesigner(); else garagePick(e); });
 $('g-buy').onclick = () => { if (game.preview) askBuyCar(game.preview); };
 $('g-restore').onclick = async () => {
-  const P = shopPlugin(); if (!P || shop.busy) return;
+  const P = shopPlugin(); if (!P && shop.web) { askWebRestore(); return; }
+  if (!P || shop.busy) return;
   shop.busy = true; toast('Checking with the App Store…');
   try { const r = await P.restore(); shopOwned(r && r.ids); toast(shop.owned.size ? 'Purchases restored' : 'There’s nothing to restore on this Apple account.'); }
   catch (e) { toast('The App Store didn’t answer. Try again in a moment.'); }
@@ -7439,7 +7531,7 @@ function start() {
   resize(); applyTheme();
   const newPlayer = !settings.nick; // (before anything can change the name)
   if (!carUsable(settings.car)) { settings.car = 'street'; saveSettings(); }
-  shopStart();
+  shopStart(); webShopStart();
   game.car = new Car(carById(settings.car), paintFor(carById(settings.car)));
   setState('menu'); loadDemo(); updateCarTheme(); creatorSign();
   requestAnimationFrame(t => { last = t; frame(t); });
