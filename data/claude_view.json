@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-22T08:52:46Z",
+  "updated": "2026-12-22T13:52:43Z",
   "author": "Claude",
-  "based_on_data": "2026-12-22T08:47:34Z",
-  "headline": "Stock futures mixed as investors weigh the tech rally's staying power; 10-year yield stays above 5%",
-  "summary": "US stock futures are mixed as investors assess the tech rally's staying power, and the 10-year Treasury yield remains above 5% ahead of a key inflation gauge (CNBC). ASML shares fell 3% after Congress passed AI chip export restrictions in the wake of the Nvidia scandal (CNBC, BBC Business). Monday's close had SPY +0.6% and QQQ flat, with Netflix +2.5% and AMD -1.5%. Bitcoin is up about 1%. The backdrop reads Neutral, and the dip picks are led by Adobe, Nike, Pfizer, Intel and Netflix. Rebounds can fade, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-22T13:42:57Z",
+  "headline": "Chip stocks fall after Congress tightens AI export controls; Nvidia and AMD among premarket movers",
+  "summary": "Chip stocks fell after the House passed a bill tightening AI export controls, and Nvidia, AMD and Qualcomm are among Tuesday's biggest premarket movers (CNBC). The 10-year Treasury yield remains above 5% as investors look ahead to a key inflation gauge. The US market had not opened when this data was taken, so the daily moves shown are still Monday's: SPY +0.6%, QQQ flat, Netflix +2.5% and AMD -1.5%. Bitcoin is up about 0.4%. The backdrop reads Neutral, and the dip picks are unchanged, led by Adobe, Nike, Pfizer, Intel and Netflix. Chip moves can be sharp, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures mixed as investors assess the tech rally's staying power; the 10-year yield stays above 5% ahead of a key inflation gauge (CNBC).",
-    "ASML shares fall 3% after the House passes a bill tightening AI export controls; Congress passes the AI chip export restrictions after the Nvidia scandal (CNBC, BBC Business).",
-    "SAP looks to catch up in AI with a Pigment deal, with a source putting the price at $3 billion (CNBC).",
-    "Kevin Durant is 'shocked and saddened' after Nike terminated his lifetime deal (CNBC); UK government borrowing was lower than expected in November (BBC Business).",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 1% but every coin is still falling on the trend measure."
+    "Chip stocks fall after the House passes a bill tightening AI export controls; Nvidia, AMD and Qualcomm are among premarket movers (CNBC).",
+    "10-year yield remains above 5% as investors look ahead to a key inflation gauge (CNBC).",
+    "OpenAI and Anthropic end the year with a dizzying number of model rollouts, setting the stage for a chaotic 2027 (CNBC); four investing themes are emerging on Wall Street for 2027.",
+    "A Christmas tree indicator points to cautious consumer spending (CNBC); SpaceX aims to cap a Starship flight with an unprecedented rocket recovery.",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 0.4% but every coin is still falling on the trend measure."
   ]
 }
