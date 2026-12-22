@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-22T13:52:43Z",
+  "updated": "2026-12-22T21:52:49Z",
   "author": "Claude",
-  "based_on_data": "2026-12-22T13:42:57Z",
-  "headline": "Chip stocks fall after Congress tightens AI export controls; Nvidia and AMD among premarket movers",
-  "summary": "Chip stocks fell after the House passed a bill tightening AI export controls, and Nvidia, AMD and Qualcomm are among Tuesday's biggest premarket movers (CNBC). The 10-year Treasury yield remains above 5% as investors look ahead to a key inflation gauge. The US market had not opened when this data was taken, so the daily moves shown are still Monday's: SPY +0.6%, QQQ flat, Netflix +2.5% and AMD -1.5%. Bitcoin is up about 0.4%. The backdrop reads Neutral, and the dip picks are unchanged, led by Adobe, Nike, Pfizer, Intel and Netflix. Chip moves can be sharp, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-22T21:51:48Z",
+  "headline": "Nasdaq drops 1% to end a four-day rally as chips sell off on export restrictions; S&P cuts Nvidia's credit rating",
+  "summary": "The Nasdaq dropped 1% to end a four-day rally as chips sold off on the AI export restrictions measure (CNBC): QQQ fell about 1.3% and SPY 0.4%, with AMD -5.8%, Arm -5.1%, Nvidia -4.6%, Intel -3.9%, TSMC -3.1% and Micron -3.3%. S&P cut Nvidia's credit rating on potential export violations and a lack of executive oversight (CNBC), and the 10-year Treasury yield remains above 5% ahead of a key inflation gauge. SpaceX recovered Starship's booster and spacecraft for the first time in a test flight. Bitcoin jumped about 6.3%. The backdrop reads Neutral. Adobe still leads the dip picks, and the chips are back among them after the fall, with Lululemon newly in the list. Sell-offs can continue, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Chip stocks fall after the House passes a bill tightening AI export controls; Nvidia, AMD and Qualcomm are among premarket movers (CNBC).",
+    "Nasdaq drops 1% to end a four-day rally as chips sell off on the export restrictions measure (CNBC).",
+    "S&P cuts Nvidia's credit rating on potential export violations and a lack of executive oversight (CNBC).",
     "10-year yield remains above 5% as investors look ahead to a key inflation gauge (CNBC).",
-    "OpenAI and Anthropic end the year with a dizzying number of model rollouts, setting the stage for a chaotic 2027 (CNBC); four investing themes are emerging on Wall Street for 2027.",
-    "A Christmas tree indicator points to cautious consumer spending (CNBC); SpaceX aims to cap a Starship flight with an unprecedented rocket recovery.",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 0.4% but every coin is still falling on the trend measure."
+    "SpaceX recovers Starship's booster and spacecraft for the first time in a test flight; Comcast co-CEO Brian Roberts to sell his Versant stake to Len Blavatnik (CNBC).",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin jumped about 6.3% but every coin is still falling on the trend measure."
   ]
 }
