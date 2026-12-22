@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-21T21:52:51Z",
+  "updated": "2026-12-22T08:52:46Z",
   "author": "Claude",
-  "based_on_data": "2026-12-21T21:39:09Z",
-  "headline": "S&P 500 rises for a fourth session as tech extends its rally; 10-year Treasury yield retakes 5%",
-  "summary": "The S&P 500 rose for a fourth session as tech stocks extended their rally (CNBC): SPY gained about 0.6% while QQQ was flat, with Netflix +2.5% and Arm +1%, and AMD -1.5%. The 10-year Treasury yield retook 5%, which CNBC says is rising before the holidays. The House passed AI export control bills and sent them to Trump amid the Nvidia scandal fallout, and Nvidia CEO Jensen Huang vowed to work 'tirelessly' to regain trust in a holiday letter to employees (CNBC). SpaceX shares hit Trump Accounts on Monday, and Bitcoin fell about 3.6%. The backdrop reads Neutral. Adobe still leads the dip picks, with Nike, Pfizer and Salesforce in the list, and Nvidia has dropped out. Rebounds can fade, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-22T08:47:34Z",
+  "headline": "Stock futures mixed as investors weigh the tech rally's staying power; 10-year yield stays above 5%",
+  "summary": "US stock futures are mixed as investors assess the tech rally's staying power, and the 10-year Treasury yield remains above 5% ahead of a key inflation gauge (CNBC). ASML shares fell 3% after Congress passed AI chip export restrictions in the wake of the Nvidia scandal (CNBC, BBC Business). Monday's close had SPY +0.6% and QQQ flat, with Netflix +2.5% and AMD -1.5%. Bitcoin is up about 1%. The backdrop reads Neutral, and the dip picks are led by Adobe, Nike, Pfizer, Intel and Netflix. Rebounds can fade, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "S&P 500 rises for a fourth session as tech stocks extend their rally (CNBC).",
-    "10-year Treasury yield retakes 5% (CNBC).",
-    "House passes AI export control bills, sending them to Trump amid the Nvidia scandal fallout; Huang vows to work 'tirelessly' to regain trust (CNBC).",
-    "Anthropic and OpenAI announce new models as the safety debate intensifies (CNBC); Capital One to buy Cars.com for about $993 million; California sues DraftKings.",
-    "Falling knives: Intuit, SoFi and TJX. No tracked stock is on the wait-for-results list. Crypto: Bitcoin fell about 3.6% and every coin is still falling on the trend measure."
+    "Stock futures mixed as investors assess the tech rally's staying power; the 10-year yield stays above 5% ahead of a key inflation gauge (CNBC).",
+    "ASML shares fall 3% after the House passes a bill tightening AI export controls; Congress passes the AI chip export restrictions after the Nvidia scandal (CNBC, BBC Business).",
+    "SAP looks to catch up in AI with a Pigment deal, with a source putting the price at $3 billion (CNBC).",
+    "Kevin Durant is 'shocked and saddened' after Nike terminated his lifetime deal (CNBC); UK government borrowing was lower than expected in November (BBC Business).",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 1% but every coin is still falling on the trend measure."
   ]
 }
