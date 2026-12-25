@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-25T13:52:57Z",
+  "updated": "2026-12-25T21:52:52Z",
   "author": "Claude",
-  "based_on_data": "2026-12-25T13:39:11Z",
-  "headline": "Christmas Day: US markets shut, with China stocks heading for their worst week in two months",
-  "summary": "US markets are closed for Christmas, so the daily moves shown are still Wednesday's shortened-session close: SPY +0.8%, QQQ +0.5%, Dell +2.5%, Netflix +1.3% and Nvidia +0.7%, while Intel fell 1.6%, Arm 1.5%, Micron 1.4% and AMD 1.3%. CNBC reports China stocks are heading for their worst week in two months as tighter US chip curbs hit sentiment, and that AI is accelerating cyberattacks. Bitcoin is up about 0.8%. Nothing in the data has changed enough to alter the picks: the backdrop is still Risk-on and the dip picks are led by Adobe, Intel, AMD, Dell and Arm. Not financial advice.",
+  "based_on_data": "2026-12-25T21:46:24Z",
+  "headline": "China warns of global economic chaos over the US chip law as US markets stay shut for Christmas",
+  "summary": "US markets were closed for Christmas, so the daily moves shown are still Wednesday's shortened-session close: SPY +0.8%, QQQ +0.5%, Dell +2.5%, Netflix +1.3% and Nvidia +0.7%, while Intel fell 1.6%, Arm 1.5%, Micron 1.4% and AMD 1.3%. China warned of global economic chaos over the US chip law (BBC Business), following CNBC's report that China stocks are heading for their worst week in two months on tighter US chip curbs. Finland said an object it shot down earlier this week was likely a Russian cruise missile (CNBC). Bitcoin is up about 1.1%. The backdrop is still Risk-on and the dip picks are unchanged, led by Adobe, Intel, AMD, Dell and Arm. The chip-law dispute is a risk for the chip names, so smaller buys spread the risk. Not financial advice.",
   "points": [
+    "China warns of global economic chaos over the US chip law (BBC Business).",
     "China stocks head for their worst week in two months as tighter US chip curbs hit sentiment (CNBC).",
-    "AI is accelerating cyberattacks, and the playbook looks familiar (CNBC).",
-    "Copper faces a $332 billion mining investment gap even as prices slide (CNBC).",
-    "Oil slipped as Trump eased Iran fears but is set for a big annual gain (CNBC); demand for cash jumped in Canada after a cyber-attack warning (BBC Business).",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 0.8% but every coin is still falling on the trend measure."
+    "Finland says the object it shot down earlier this week was likely a Russian cruise missile (CNBC).",
+    "Copper faces a $332 billion mining investment gap even as prices slide (CNBC); AI is accelerating cyberattacks.",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 1.1% but every coin is still falling on the trend measure."
   ]
 }
