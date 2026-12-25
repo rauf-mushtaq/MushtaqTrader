@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-24T21:52:58Z",
+  "updated": "2026-12-25T08:53:04Z",
   "author": "Claude",
-  "based_on_data": "2026-12-24T21:50:52Z",
-  "headline": "Stocks close higher in a shortened session, fueling hopes for a Santa Claus rally into year-end",
-  "summary": "US stocks closed higher in a shortened Christmas Eve session, fueling hopes for a Santa Claus rally into year-end (CNBC): SPY rose about 0.8% and QQQ 0.5%, with Dell +2.5%, Netflix +1.3% and Nvidia +0.7%, while Intel fell 1.6%, Arm 1.5%, Micron 1.4% and AMD 1.3%. Oil slipped as Trump eased Iran fears but is set for a big annual gain, and Canadian banks are seeking to ease cash shortage concerns after a cyber-attack warning (BBC Business). Bitcoin is up about 3.2%. The market backdrop has improved to Risk-on from Neutral. Adobe leads the dip picks, with Alphabet and Micron newly in the list. Thin holiday trading can move prices sharply, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-25T08:44:33Z",
+  "headline": "Christmas Day: China stocks head for their worst week in two months as tighter US chip curbs hit sentiment",
+  "summary": "It is Christmas Day, so the daily moves shown are still Wednesday's close from the shortened Christmas Eve session: SPY +0.8%, QQQ +0.5%, Dell +2.5%, Netflix +1.3% and Nvidia +0.7%, while Intel fell 1.6%, Arm 1.5%, Micron 1.4% and AMD 1.3%. CNBC reports China stocks are heading for their worst week in two months as tighter US chip curbs hit sentiment, and that copper faces a $332 billion mining investment gap even as prices slide. Oil slipped as Trump eased Iran fears but is set for a big annual gain, and demand for cash jumped in Canada after a cyber-attack warning (BBC Business). Bitcoin is up about 1.3%. The backdrop reads Risk-on and the dip picks are unchanged, led by Adobe, Intel, AMD, Dell and Arm. Not financial advice.",
   "points": [
-    "Stocks close higher in a shortened session, fueling hopes for a Santa Claus rally into year-end (CNBC).",
+    "China stocks head for their worst week in two months as tighter US chip curbs hit sentiment (CNBC).",
+    "Copper faces a $332 billion mining investment gap even as prices slide (CNBC).",
     "Oil slips as Trump eases Iran fears, but is set for a big annual gain (CNBC).",
-    "Canadian banks seek to ease cash shortage concerns after a cyber-attack warning (BBC Business).",
-    "Sale of Meta smart glasses banned in the Netherlands (BBC Business); Imperial Brands is set to leave the UK stock market in a £30bn takeover.",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 3.2% but every coin is still falling on the trend measure."
+    "Demand for cash jumps in Canada after a cyber-attack warning (BBC Business).",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is up about 1.3% but every coin is still falling on the trend measure."
   ]
 }
