@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-28T13:53:00Z",
+  "updated": "2026-12-28T21:52:52Z",
   "author": "Claude",
-  "based_on_data": "2026-12-28T13:48:37Z",
-  "headline": "US closes Cuba airspace to commercial flights after the strike; Trump could hike tariffs on Canadian vehicles to 50% on 1 January",
-  "summary": "The US closed Cuba airspace to commercial flights after the 'precision strike' Trump announced against Cuba (CNBC). Trump could also hike tariffs on Canadian vehicles and auto parts to 50% on 1 January (CNBC), and he called the Federal Reserve the 'most dangerous enemy' of the US while calling for lower rates. CNBC lists Nvidia, CoreWeave and Coinbase among Monday's biggest movers. The US market had not opened when this data was taken, so the daily moves shown are still Wednesday's close: SPY +0.8%, Dell +2.5%, Intel -1.6%. Bitcoin is down about 1%. The backdrop is still Risk-on and the picks are unchanged, led by Adobe, Intel, AMD, Dell and UnitedHealth. Tariff and geopolitical headlines can move prices sharply, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-28T21:45:02Z",
+  "headline": "Stocks are hit with a double-whammy while oil edges lower, shaking off the US strike on Cuba",
+  "summary": "CNBC reports stocks were hit with a double-whammy on Monday, with SPY -0.2% and QQQ -0.3%, while oil prices edged lower, shaking off the US strike on Cuba. Dell fell 3.3%, Micron 1.8% and Netflix 1.5%, while Intel rose 2.4%, Arm 1.3% and AMD 0.6%; Nvidia was flat. Moderna, Dollar Tree, Coinbase and Norwegian Cruise Line were among the biggest movers (CNBC). Bitcoin is down about 1%. The backdrop is still Risk-on. Intel and Arm now lead the dip picks, with Adobe and AMD close behind, and Nike is back in the list. Thin end-of-year trading can move prices sharply, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "US closes Cuba airspace to commercial flights after the attack (CNBC).",
-    "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on 1 January (CNBC).",
-    "Monday's biggest movers include Nvidia, CoreWeave and Coinbase (CNBC).",
-    "Trump calls the Federal Reserve the 'most dangerous enemy' of the US and calls for lower rates (CNBC); he will let the AI chip export bill become law without his signature.",
+    "Oil prices edge lower, shaking off the US strike on Cuba (CNBC); Trump says Cuba posed a 'direct threat to our homeland'.",
+    "Monday's biggest movers include Moderna, Dollar Tree, Coinbase and Norwegian Cruise Line (CNBC).",
+    "The biggest winners of the data center backlash are hyperscalers (CNBC); Mike Khouw says Nvidia may be a coiled spring.",
+    "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds (CNBC).",
     "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 1% and every coin is still falling on the trend measure."
   ]
 }
