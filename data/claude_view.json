@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-28T08:52:53Z",
+  "updated": "2026-12-28T13:53:00Z",
   "author": "Claude",
-  "based_on_data": "2026-12-28T08:52:41Z",
-  "headline": "Stock futures fall at the start of 2026's final trading week as traders weigh a US strike on Cuba",
-  "summary": "US stock futures are falling at the start of the final trading week of 2026 as traders weigh Trump's announced 'precision strike' against Cuba (CNBC). Trump also said he will not sign the bill that puts tight limits on AI chip exports, but will let it become law without his signature (BBC Business, CNBC), and he called the Federal Reserve the 'most dangerous enemy' of the US while calling for lower rates. The daily moves in the data are still Wednesday's shortened-session close (SPY +0.8%, Dell +2.5%, Intel -1.6%, Arm -1.5%), as US markets were shut on Friday. Bitcoin is down about 2.1%. The backdrop is still Risk-on and the dip picks are led by Adobe, Intel, AMD, Dell and UnitedHealth. A geopolitical shock can move prices sharply, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-28T13:48:37Z",
+  "headline": "US closes Cuba airspace to commercial flights after the strike; Trump could hike tariffs on Canadian vehicles to 50% on 1 January",
+  "summary": "The US closed Cuba airspace to commercial flights after the 'precision strike' Trump announced against Cuba (CNBC). Trump could also hike tariffs on Canadian vehicles and auto parts to 50% on 1 January (CNBC), and he called the Federal Reserve the 'most dangerous enemy' of the US while calling for lower rates. CNBC lists Nvidia, CoreWeave and Coinbase among Monday's biggest movers. The US market had not opened when this data was taken, so the daily moves shown are still Wednesday's close: SPY +0.8%, Dell +2.5%, Intel -1.6%. Bitcoin is down about 1%. The backdrop is still Risk-on and the picks are unchanged, led by Adobe, Intel, AMD, Dell and UnitedHealth. Tariff and geopolitical headlines can move prices sharply, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures fall at the start of the final trading week of 2026 as traders weigh a US 'precision strike' against Cuba (CNBC).",
-    "Trump will let the AI chip export-control bill become law without his signature (CNBC, BBC Business).",
-    "Trump calls the Federal Reserve the 'most dangerous enemy' of the US and calls for lower rates (CNBC).",
-    "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds (CNBC).",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 2.1% and every coin is still falling on the trend measure."
+    "US closes Cuba airspace to commercial flights after the attack (CNBC).",
+    "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on 1 January (CNBC).",
+    "Monday's biggest movers include Nvidia, CoreWeave and Coinbase (CNBC).",
+    "Trump calls the Federal Reserve the 'most dangerous enemy' of the US and calls for lower rates (CNBC); he will let the AI chip export bill become law without his signature.",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 1% and every coin is still falling on the trend measure."
   ]
 }
