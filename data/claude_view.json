@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-29T08:52:57Z",
+  "updated": "2026-12-29T13:53:00Z",
   "author": "Claude",
-  "based_on_data": "2026-12-29T08:48:19Z",
-  "headline": "S&P 500 futures are flat after the major averages began the final trading week of 2026 on a losing note",
-  "summary": "S&P 500 futures are flat after the major averages kicked off the final trading week of 2026 on a losing note (CNBC): Monday's close had SPY -0.2% and QQQ -0.3%, with Dell -3.3%, Micron -1.8% and Netflix -1.5%, while Intel rose 2.4% and Arm 1.3%. CNBC reports tougher US chip curbs put Washington and Beijing's trade truce to the test, and that Trump says the US has 'total control' of Hormuz as Iran questions Washington's commitment to talks. Bitcoin is down about 0.5%. The backdrop is still Risk-on and the picks are unchanged, led by Intel, Arm, AMD, Adobe and Dell. The chip-curb dispute is a risk for the chip names, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-29T13:46:17Z",
+  "headline": "Treasury yields rise, leaving the 10-year above 5%, as investors look ahead to the Fed minutes",
+  "summary": "Treasury yields rose, leaving the 10-year yield above 5%, as investors look ahead to the Fed minutes (CNBC). IonQ, Coinbase and Broadcom are among the biggest premarket movers, and BTIG slashed its Coinbase price target by 29%, citing security concerns and weak crypto prices. The US market had not opened when this data was taken, so the daily moves shown are still Monday's: SPY -0.2%, QQQ -0.3%, Dell -3.3%, Intel +2.4%. Bitcoin is down about 1.8%. The backdrop is still Risk-on and the picks are largely unchanged, led by Intel, Arm, AMD, Adobe and Dell, with Glencore back in the list. Higher yields can weigh on shares, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "S&P 500 futures are flat after the major averages kicked off the final trading week of 2026 on a losing note (CNBC).",
-    "Tougher US chip curbs put Washington and Beijing's trade truce to the test (CNBC).",
-    "Trump says the US has 'total control' of Hormuz as Iran questions Washington's commitment to talks (CNBC).",
-    "Trump says Cuba posed a 'direct threat to our homeland' after US attacks on the island (CNBC); oil edged lower on Monday.",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 0.5% and every coin is still falling on the trend measure."
+    "Treasury yields rise, leaving the 10-year yield above 5%, as investors look ahead to the Fed minutes (CNBC).",
+    "BTIG slashes its Coinbase price target by 29%, citing security concerns and weak crypto prices (CNBC).",
+    "Premarket movers include IonQ, Coinbase and Broadcom (CNBC).",
+    "American Airlines pauses Cuba flights until at least 2 January, following the post-attack FAA ban (CNBC); China reportedly nears its 25-million-ton US soybean purchase target.",
+    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 1.8% and every coin is still falling on the trend measure."
   ]
 }
