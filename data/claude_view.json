@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-29T13:53:00Z",
+  "updated": "2026-12-29T21:52:53Z",
   "author": "Claude",
-  "based_on_data": "2026-12-29T13:46:17Z",
-  "headline": "Treasury yields rise, leaving the 10-year above 5%, as investors look ahead to the Fed minutes",
-  "summary": "Treasury yields rose, leaving the 10-year yield above 5%, as investors look ahead to the Fed minutes (CNBC). IonQ, Coinbase and Broadcom are among the biggest premarket movers, and BTIG slashed its Coinbase price target by 29%, citing security concerns and weak crypto prices. The US market had not opened when this data was taken, so the daily moves shown are still Monday's: SPY -0.2%, QQQ -0.3%, Dell -3.3%, Intel +2.4%. Bitcoin is down about 1.8%. The backdrop is still Risk-on and the picks are largely unchanged, led by Intel, Arm, AMD, Adobe and Dell, with Glencore back in the list. Higher yields can weigh on shares, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-29T21:40:21Z",
+  "headline": "S&P 500 books back-to-back losses as long-dated Treasury yields climb",
+  "summary": "The S&P 500 booked back-to-back losses as long-dated Treasury yields climbed (CNBC): SPY fell 0.3% and QQQ 0.6%. Chips led the declines, with Micron -4.5%, Arm -3.9%, Netflix -2.4%, TSMC -1.6%, Intel -1.6% and AMD -1.5%. Google said an attacker stole code of its Gemini AI models in a cyber breach, and Moderna won a US appeal that avoids a $1.3 billion payment in the Arbutus patent settlement (CNBC). Bitcoin is down about 2%. The market backdrop has slipped to Neutral from Risk-on. Adobe now leads the dip picks, with Nvidia and Caterpillar back in the list. Falling prices can keep falling, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Treasury yields rise, leaving the 10-year yield above 5%, as investors look ahead to the Fed minutes (CNBC).",
-    "BTIG slashes its Coinbase price target by 29%, citing security concerns and weak crypto prices (CNBC).",
-    "Premarket movers include IonQ, Coinbase and Broadcom (CNBC).",
-    "American Airlines pauses Cuba flights until at least 2 January, following the post-attack FAA ban (CNBC); China reportedly nears its 25-million-ton US soybean purchase target.",
-    "Falling knives: Intuit, SoFi and TJX. Crypto: Bitcoin is down about 1.8% and every coin is still falling on the trend measure."
+    "S&P 500 books back-to-back losses as long-dated Treasury yields climb (CNBC).",
+    "Google says an attacker stole code of its Gemini AI models in a cyber breach (CNBC).",
+    "What new memory price forecasts mean for Micron (CNBC); Micron fell 4.5% on the day.",
+    "Moderna wins a US appeal and avoids a $1.3 billion payment in the Arbutus patent settlement (CNBC); House Democrats call Musk, Amodei, Altman and Zuckerberg to testify in February.",
+    "Falling knives: Intuit and SoFi (TJX is off the list). Crypto: Bitcoin is down about 2% and every coin is still falling on the trend measure."
   ]
 }
