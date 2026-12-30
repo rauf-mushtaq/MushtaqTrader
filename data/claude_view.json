@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-30T08:52:52Z",
+  "updated": "2026-12-30T13:52:57Z",
   "author": "Claude",
-  "based_on_data": "2026-12-30T08:44:14Z",
-  "headline": "Stock futures flat as the Santa rally wavers and traders brace for the Fed minutes",
-  "summary": "US stock futures are flat as the Santa rally wavers and traders brace for the Fed minutes (CNBC), with Treasury yields edging higher as traders weigh a January hike. Tuesday's close had SPY -0.3% and QQQ -0.6%, with Micron -4.5%, Arm -3.9%, Netflix -2.4%, TSMC -1.6% and Intel -1.6%. Oracle is lining up $15.7 billion from Broadcom for OpenAI chips, a report says, and cyberattacks at Asian banks led to $20 million in unauthorized transfers (CNBC). Bitcoin is up about 1.4%. The backdrop is still Neutral and the picks are unchanged, led by Adobe, AMD, Intel, Arm and Micron. A possible rate hike is a risk for shares, so smaller buys spread the risk. Not financial advice.",
+  "based_on_data": "2026-12-30T13:52:26Z",
+  "headline": "S&P 500 futures edge higher as the Santa rally wavers and traders brace for the Fed minutes",
+  "summary": "S&P 500 futures edged higher as the Santa rally wavers and traders brace for the Fed minutes (CNBC), with Treasury yields edging up as traders weigh a January hike. Johnson & Johnson, Okta and NRG are among Wednesday's biggest movers, and NRG Energy will build a $3.2 billion Texas plant under a 15-year AI hyperscaler deal. A court ruling took down one of crypto's hottest trades (CNBC). The US market had not opened when this data was taken, so the daily moves shown are still Tuesday's: SPY -0.3%, QQQ -0.6%, Micron -4.5%, Arm -3.9%. Bitcoin is up about 1.4%. The backdrop is still Neutral and the picks are unchanged, led by Adobe, AMD, Intel, Arm and Micron. Not financial advice.",
   "points": [
-    "Stock futures flat as the Santa rally wavers and traders brace for the Fed minutes (CNBC).",
+    "S&P 500 futures edge higher as the Santa rally wavers and traders brace for the Fed minutes (CNBC).",
     "Treasury yields edge higher ahead of the Fed minutes as traders weigh a January hike (CNBC).",
+    "Wednesday's biggest movers include Johnson & Johnson, Okta and NRG (CNBC); NRG will build a $3.2 billion Texas plant under a 15-year AI hyperscaler deal.",
     "Oracle lines up $15.7 billion from Broadcom for OpenAI chips, a report says (CNBC).",
-    "Google says cutting-edge AI code was stolen in a Christmas hack (BBC Business); China's stock market is headed for its worst year since 2022 (CNBC).",
-    "Falling knives: Intuit and SoFi. Crypto: Bitcoin is up about 1.4% and CNBC lists the boldest 2027 predictions, from $25,000 to $150,000; every coin is still falling on the trend measure."
+    "Falling knives: Intuit and SoFi. Crypto: a bombshell court ruling takes down one of crypto's hottest trades (CNBC); Bitcoin is up about 1.4% but every coin is still falling on the trend measure."
   ]
 }
