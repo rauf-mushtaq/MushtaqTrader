@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-31T08:52:49Z",
+  "updated": "2026-12-31T13:53:03Z",
   "author": "Claude",
-  "based_on_data": "2026-12-31T08:41:26Z",
-  "headline": "Stock futures fall as traders limp into the final trading day of 2026",
-  "summary": "US stock futures are falling as traders limp into the final trading day of 2026 (CNBC). Wednesday's close had SPY -0.9% and QQQ -0.8%, with Nvidia -2.5%, Arm -2.4%, Micron -2.0% and Intel -1.6%. Trump signed legislation to ban Chinese cars from the US market through at least 2042, and China's factory activity contracted for a third straight month (CNBC). Crypto hack losses more than tripled to a record high in 2026, with overall theft at $10 billion. Bitcoin is up about 2.3%. The backdrop is still Neutral and the picks are essentially unchanged, led by Adobe, AMD, Intel, Micron and Arm. Not financial advice.",
+  "based_on_data": "2026-12-31T13:50:57Z",
+  "headline": "Oil jumps 6% on a report Trump is weighing major new strikes on Iran; copper surges on a 15% tariff",
+  "summary": "Oil prices jumped 6% on a report that Trump is weighing major new strikes on Iran, and are heading for their biggest annual gain in five years (CNBC); Iran warned it is ready for a return to war. Copper prices surged after Trump put a 15% tariff on refined copper. Freeport-McMoRan, ConocoPhillips and United Airlines are among the biggest premarket movers. The US market had not opened when this data was taken, so the daily moves shown are still Wednesday's: SPY -0.9%, QQQ -0.8%, Nvidia -2.5%. Bitcoin is up about 1.9%. The backdrop is still Neutral and the picks are unchanged, led by Adobe, AMD, Intel, Micron and Arm. CNBC's Mike Khouw says Nike is a buy 'for less'. Oil shocks can hit airlines and chips hard, so smaller buys spread the risk. Not financial advice.",
   "points": [
-    "Stock futures fall as traders limp into the final trading day of 2026 (CNBC).",
-    "Trump signs legislation to ban Chinese cars from the US market through at least 2042 (CNBC, BBC Business).",
-    "China's factory activity contracts for a third straight month (CNBC); China rehearsed keeping US forces out of a Taiwan conflict, the Pentagon says.",
-    "Booming pharma stocks face a testing year of cheaper GLP-1s, cancer trials and patent cliffs (CNBC).",
-    "Falling knives: Intuit and SoFi. Crypto: hack losses more than tripled to a record high in 2026, with theft at $10 billion (CNBC); Bitcoin is up about 2.3% but every coin is still falling on the trend measure."
+    "Oil prices jump 6% on a report Trump is weighing major new strikes on Iran, heading for the biggest annual gain in five years (CNBC).",
+    "Iran warns it is ready for a return to war as Trump is said to mull resuming strikes (CNBC).",
+    "Copper prices surge as Trump puts a 15% tariff on refined copper (CNBC).",
+    "Premarket movers include Freeport-McMoRan, ConocoPhillips and United Airlines (CNBC); US stocks outperformed the rest of the world in 2026.",
+    "Falling knives: Intuit and SoFi. Crypto: Bitcoin is up about 1.9% but every coin is still falling on the trend measure."
   ]
 }
